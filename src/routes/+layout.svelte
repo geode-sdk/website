@@ -55,8 +55,8 @@
             script.src = `https://www.googletagmanager.com/gtag/js?id=${GID}`;
             document.head.appendChild(script);
             window.dataLayer = window.dataLayer || [];
-            function gtag() {
-                dataLayer.push(arguments);
+            function gtag(..._args: unknown[]) {
+                window.dataLayer.push(arguments);
             }
             gtag("js", new Date());
             gtag("config", GID);

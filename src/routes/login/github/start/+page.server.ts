@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({ cookies }) => {
 
     if (!client.wasAuthSuccessful()) {
         const url = await client.startGitHubAuth();
-        return redirect(302, url);
+        return redirect(302, url, { external: true });
     } else {
         return redirect(302, "/me");
     }

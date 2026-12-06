@@ -395,9 +395,7 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
             return a.id - b.id;
         });
     } catch (e) {
-        return error(404, {
-            message: "Mod not found.",
-        });
+        return error(404, "Mod not found.");
     }
 
     let deprecation: ServerModDeprecation[] | undefined = undefined;
@@ -425,9 +423,7 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
     }
 
     if (!version) {
-        return error(404, {
-            message: "Version not found.",
-        });
+        return error(404, "Version not found.");
     }
 
     // override pending-only mods to be pending by default to show at least a version

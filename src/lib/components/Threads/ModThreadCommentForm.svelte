@@ -5,7 +5,7 @@
     import Icon from "../Icon.svelte";
     import Textarea from "../ui/Textarea.svelte";
     import FileInput from "../ui/FileInput.svelte";
-    import { type ActionData } from "../../../routes/mods/[id]/$types";
+    import type { ActionData } from "../../../routes/mods/[id]/$types";
     import InfoBox from "../InfoBox.svelte";
 
     interface Props {

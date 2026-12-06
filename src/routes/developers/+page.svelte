@@ -33,8 +33,7 @@
 
         searching = true;
         await goto(`/developers?${params}`, {
-            noScroll: true,
-            keepFocus: true,
+            reset: false,
         });
 
         if (current_page > max_page) {

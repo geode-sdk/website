@@ -124,7 +124,7 @@
         }
 
         params.set("sort", sort);
-        await goto(`/mods?${params}`, { noScroll: true, keepFocus: true, replaceState: true });
+        await goto(`/mods?${params}`, { reset: false, replace: true });
         searching = false;
         if (scroll) scrollToSearchBar();
     };
@@ -142,10 +142,10 @@
             page = max_page;
         }
 
-        const params = new URLSearchParams(url_params);
+        const params = new URLSearchParams(url_params.toString());
 
         params.set("page", page.toString());
-        await goto(`/mods?${params}`, { noScroll: true, replaceState: true });
+        await goto(`/mods?${params}`, { reset: false, replace: true });
         searching = false;
         scrollToSearchBar();
     };

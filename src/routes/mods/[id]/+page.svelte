@@ -84,25 +84,25 @@
 
         params.set("status", status);
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
         searching = false;
     };
 
     const onChangePage = async (next_page: number) => {
         searching = true;
 
-        const params = new URLSearchParams(url_params);
+        const params = new URLSearchParams(url_params.toString());
         params.set("page", next_page.toString());
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
         searching = false;
     };
 
     const onChangeCommentPage = async (next_page: number) => {
-        const params = new URLSearchParams(url_params);
+        const params = new URLSearchParams(url_params.toString());
         params.set("comment_page", next_page.toString());
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
     };
 
     const getTagDisplay = (tag: string) => {
