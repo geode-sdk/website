@@ -1,6 +1,5 @@
 <script lang="ts">
-    import { enhance } from "$app/forms";
-    import type { SubmitFunction } from "@sveltejs/kit";
+    import { enhance, type SubmitFunction } from "$app/forms";
     import { serverTimestampToAgoString } from "$lib";
     import { type ServerModVersionThreadComment, type ServerModVersionThreadLock } from "$lib/api/models/mod-version";
     import { getUserContext } from "$lib/context/user";
@@ -61,7 +60,8 @@
             class="rounded"
             width="50"
             height="50"
-            alt={`developer ${comment.author.display_name}`} />
+            alt={`developer ${comment.author.display_name}`}></enhanced:img>
+
         <div class="flex w-full flex-col gap-2">
             <div class="flex items-center gap-2">
                 <span class="text-accent-300">
