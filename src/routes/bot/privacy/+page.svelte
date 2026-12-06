@@ -1,7 +1,7 @@
 <script lang="ts">
-    import Waves from "$lib/components/Waves.svelte";
-    import GeodeMarkdown from "$lib/components/GeodeMarkdown.svelte";
-    import ppolicy from "$lib/data/geode-bot-pp.md?raw";
+    import Waves from "#lib/components/Waves.svelte";
+    import GeodeMarkdown from "#lib/components/GeodeMarkdown.svelte";
+    import ppolicy from "#lib/data/geode-bot-pp.md?raw";
 </script>
 
 <svelte:head>

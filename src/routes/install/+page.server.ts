@@ -1,5 +1,5 @@
 import type { PageServerLoad } from "./$types.js";
-import { redis, redis_lock, redis_unlock } from "$lib/server/redis.js";
+import { redis, redis_lock, redis_unlock } from "#lib/server/redis.js";
 
 const GITHUB_BASE_URL = "https://api.github.com/repos/";
 const RELEASE_PREFIX = "/releases/latest";

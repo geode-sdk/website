@@ -10,7 +10,7 @@
 
     // thank you to https://github.com/newsroomdev/portfolio/blob/27c0602049dfe0c5a5a2afa2a830dd92218f7370/src/lib/Img.svelte#L5
     // for being an actual example on how to do this
-    const allImages = import.meta.glob("$lib/assets/*.{avif,gif,heif,jpeg,jpg,png,tiff,webp}", {
+    const allImages = import.meta.glob("#lib/assets/*.{avif,gif,heif,jpeg,jpg,png,tiff,webp}", {
         import: "default",
         eager: true,
         query: { enhanced: true },

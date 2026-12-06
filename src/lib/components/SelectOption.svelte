@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     import Icon from "./Icon.svelte";
     import Row from "./Row.svelte";
     import { getContext, onMount } from "svelte";

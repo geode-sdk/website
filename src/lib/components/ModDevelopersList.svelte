@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { ServerModDeveloper } from "$lib/api/models/mod-developer";
+    import type { ServerModDeveloper } from "#lib/api/models/mod-developer.ts";
     import ModDeveloperLink from "./ModDeveloperLink.svelte";
 
     interface Props {

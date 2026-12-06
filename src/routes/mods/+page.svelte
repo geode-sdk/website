@@ -3,22 +3,22 @@
     import { page } from "$app/state";
     import type { PageData } from "./$types.js";
 
-    import ModCard from "$lib/components/ModCard.svelte";
-    import Gap from "$lib/components/Gap.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import SelectButton from "$lib/components/SelectButton.svelte";
-    import Row from "$lib/components/Row.svelte";
-    import Select from "$lib/components/Select.svelte";
-    import Search from "$lib/components/Search.svelte";
-    import SelectOption from "$lib/components/SelectOption.svelte";
-    import Waves from "$lib/components/Waves.svelte";
-    import Image from "$lib/components/Image.svelte";
-    import InfoBox from "$lib/components/InfoBox.svelte";
-    import FilterMenu from "$lib/components/FilterMenu.svelte";
-    import Pagination from "$lib/components/Pagination.svelte";
-    import LoadingOverlay from "$lib/components/LoadingOverlay.svelte";
-    import type { ServerDeveloper } from "$lib/api/models/base";
-    import NewGDUpdateAlert from "$lib/components/NewGDUpdateAlert.svelte";
+    import ModCard from "#lib/components/ModCard.svelte";
+    import Gap from "#lib/components/Gap.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import SelectButton from "#lib/components/SelectButton.svelte";
+    import Row from "#lib/components/Row.svelte";
+    import Select from "#lib/components/Select.svelte";
+    import Search from "#lib/components/Search.svelte";
+    import SelectOption from "#lib/components/SelectOption.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import Image from "#lib/components/Image.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import FilterMenu from "#lib/components/FilterMenu.svelte";
+    import Pagination from "#lib/components/Pagination.svelte";
+    import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
+    import type { ServerDeveloper } from "#lib/api/models/base.ts";
+    import NewGDUpdateAlert from "#lib/components/NewGDUpdateAlert.svelte";
 
     interface Props {
         data: PageData;

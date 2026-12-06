@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { IndexClient } from "$lib/api/index-repository.js";
-    import type { ServerMod } from "$lib/api/models/mod.js";
-    import type { ServerModVersion } from "$lib/api/models/mod-version.js";
+    import { IndexClient } from "#lib/api/index-repository.js";
+    import type { ServerMod } from "#lib/api/models/mod.js";
+    import type { ServerModVersion } from "#lib/api/models/mod-version.js";
 
-    import iconPlaceholder from "$lib/assets/icon-placeholder.png";
-    import iconPending from "$lib/assets/icon-pending.png";
+    import iconPlaceholder from "#lib/assets/icon-placeholder.png";
+    import iconPending from "#lib/assets/icon-pending.png";
 
     interface Props {
         mod: ServerMod;

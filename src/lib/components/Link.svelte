@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     import { goto } from "$app/navigation";
     import Icon from "./Icon.svelte";
 

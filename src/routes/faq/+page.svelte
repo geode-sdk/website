@@ -1,11 +1,11 @@
 <script lang="ts">
-    import Waves from "$lib/components/Waves.svelte";
+    import Waves from "#lib/components/Waves.svelte";
 
     // TODO: FAQs in other languages
-    import allFaqs from "$lib/data/faqs-en.json";
-    import { getNewGDUpdateWasReleased } from "$lib";
-    import QuestionNav from "$lib/components/faq/QuestionNav.svelte";
-    import QuestionList from "$lib/components/faq/QuestionList.svelte";
+    import allFaqs from "#lib/data/faqs-en.json";
+    import { getNewGDUpdateWasReleased } from "#lib";
+    import QuestionNav from "#lib/components/faq/QuestionNav.svelte";
+    import QuestionList from "#lib/components/faq/QuestionList.svelte";
 
     const newGDUpdate = getNewGDUpdateWasReleased();
     // The update categories are only shown if we're in emergency mode

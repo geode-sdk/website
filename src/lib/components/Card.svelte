@@ -1,5 +1,5 @@
 <script lang="ts">
-    import cx from "$lib/cx";
+    import cx from "#lib/cx.ts";
     import type { Snippet } from "svelte";
 
     interface Props {

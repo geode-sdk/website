@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { getNewGDUpdateWasReleased } from "$lib";
+    import { getNewGDUpdateWasReleased } from "#lib";
     import Button from "./Button.svelte";
     import Gap from "./Gap.svelte";
     import InfoBox from "./InfoBox.svelte";

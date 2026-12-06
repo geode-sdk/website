@@ -1,22 +1,22 @@
 <script lang="ts">
-    import Button from "$lib/components/Button.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import FlyIntoView from "$lib/components/FlyIntoView.svelte";
-    import Gap from "$lib/components/Gap.svelte";
-    import Icon from "$lib/components/Icon.svelte";
-    import Image from "$lib/components/Image.svelte";
-    import InfoBox from "$lib/components/InfoBox.svelte";
-    import Link from "$lib/components/Link.svelte";
-    import Rollover from "$lib/components/Rollover.svelte";
-    import Row from "$lib/components/Row.svelte";
-    import Waves from "$lib/components/Waves.svelte";
+    import Button from "#lib/components/Button.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import FlyIntoView from "#lib/components/FlyIntoView.svelte";
+    import Gap from "#lib/components/Gap.svelte";
+    import Icon from "#lib/components/Icon.svelte";
+    import Image from "#lib/components/Image.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import Link from "#lib/components/Link.svelte";
+    import Rollover from "#lib/components/Rollover.svelte";
+    import Row from "#lib/components/Row.svelte";
+    import Waves from "#lib/components/Waves.svelte";
     import { onMount } from "svelte";
     import type { PageData } from "./$types.js";
-    import CodeExample from "$lib/components/CodeExample.svelte";
+    import CodeExample from "#lib/components/CodeExample.svelte";
     import { bash } from "svelte-highlight/languages";
-    import { getNewGDUpdateWasReleased } from "$lib";
-    import NewGDUpdateAlert from "$lib/components/NewGDUpdateAlert.svelte";
-    import Ad from "$lib/components/Ad.svelte";
+    import { getNewGDUpdateWasReleased } from "#lib";
+    import NewGDUpdateAlert from "#lib/components/NewGDUpdateAlert.svelte";
+    import Ad from "#lib/components/Ad.svelte";
 
     interface Props {
         data: PageData;

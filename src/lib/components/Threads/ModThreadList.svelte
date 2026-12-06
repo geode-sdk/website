@@ -1,6 +1,6 @@
 <script lang="ts">
-    import type { ServerModVersionThreadComment, ServerModVersionThreadLock } from "$lib/api/models/mod-version";
-    import type { Paginated } from "$lib/api/index-repository";
+    import type { ServerModVersionThreadComment, ServerModVersionThreadLock } from "#lib/api/models/mod-version.ts";
+    import type { Paginated } from "#lib/api/index-repository.ts";
     import ModThreadComment from "./ModThreadComment.svelte";
     import Pagination from "../Pagination.svelte";
 

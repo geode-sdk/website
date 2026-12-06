@@ -7,7 +7,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
 
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     import { setContext } from "svelte";
     import Icon from "./Icon.svelte";
     import Row from "./Row.svelte";

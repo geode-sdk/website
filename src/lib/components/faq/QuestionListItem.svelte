@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type { FaqQuestion } from "$lib/types/faq";
+    import type { FaqQuestion } from "#lib/types/faq.ts";
     import Markdown from "svelte-exmarkdown";
     import Card from "../Card.svelte";
-    import { getNewGDUpdateWasReleased } from "$lib";
-    import cx from "$lib/cx";
+    import { getNewGDUpdateWasReleased } from "#lib";
+    import cx from "#lib/cx.ts";
 
     interface Props {
         question: FaqQuestion;

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Faq } from "$lib/types/faq";
+    import type { Faq } from "#lib/types/faq.ts";
     import Card from "../Card.svelte";
     import QuestionNavItem from "./QuestionNavItem.svelte";
 

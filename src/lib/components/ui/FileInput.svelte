@@ -1,5 +1,5 @@
 <script lang="ts">
-    import cx from "$lib/cx";
+    import cx from "#lib/cx.ts";
     import type { ClassValue } from "clsx";
     import { type HTMLInputAttributes } from "svelte/elements";
     import Icon from "../Icon.svelte";

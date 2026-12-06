@@ -12,7 +12,7 @@ import type {
 } from "./models/mod-version.js";
 import type { ServerStats } from "./models/stats";
 import type { Cookies } from "@sveltejs/kit";
-import { setCookieTokens } from "$lib/api/tokens";
+import { setCookieTokens } from "#lib/api/tokens.ts";
 
 const BASE_URL = PUBLIC_API_ENDPOINT || "https://api.geode-sdk.org";
 

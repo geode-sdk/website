@@ -1,8 +1,11 @@
 <script lang="ts">
     import { enhance, type SubmitFunction } from "$app/forms";
-    import { serverTimestampToAgoString } from "$lib";
-    import { type ServerModVersionThreadComment, type ServerModVersionThreadLock } from "$lib/api/models/mod-version";
-    import { getUserContext } from "$lib/context/user";
+    import { serverTimestampToAgoString } from "#lib";
+    import {
+        type ServerModVersionThreadComment,
+        type ServerModVersionThreadLock,
+    } from "#lib/api/models/mod-version.ts";
+    import { getUserContext } from "#lib/context/user.ts";
     import DevRoleChip from "../DevRoleChip.svelte";
     import Link from "../Link.svelte";
     import Button from "../Button.svelte";

@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     import Icon from "./Icon.svelte";
 
     interface Props {

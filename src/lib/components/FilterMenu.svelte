@@ -1,12 +1,12 @@
 <script lang="ts">
-    import Icon from "$lib/components/Icon.svelte";
-    import Rollover from "$lib/components/Rollover.svelte";
-    import SelectButton from "$lib/components/SelectButton.svelte";
-    import InfoBox from "$lib/components/InfoBox.svelte";
-    import LoadingCircle from "$lib/components/LoadingCircle.svelte";
+    import Icon from "#lib/components/Icon.svelte";
+    import Rollover from "#lib/components/Rollover.svelte";
+    import SelectButton from "#lib/components/SelectButton.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import LoadingCircle from "#lib/components/LoadingCircle.svelte";
 
-    import { iconForTag } from "$lib/index.js";
-    import type { ServerTag } from "$lib/api/models/base";
+    import { iconForTag } from "#lib/index.js";
+    import type { ServerTag } from "#lib/api/models/base.ts";
 
     function toggleSet<T>(set: Set<T>, value: T) {
         set.has(value) ? set.delete(value) : set.add(value);

@@ -1,8 +1,8 @@
-import { IndexClient, IndexError, ModSort } from "$lib/api/index-repository.js";
-import { toIntSafe } from "$lib/api/helpers.js";
+import { IndexClient, IndexError, ModSort } from "#lib/api/index-repository.js";
+import { toIntSafe } from "#lib/api/helpers.js";
 import type { Actions, PageServerLoad } from "./$types.js";
 import { error, fail } from "@sveltejs/kit";
-import { tryCreateAuthenticatedClient } from "$lib/server";
+import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 
 export const actions: Actions = {
     modify_user: async ({ cookies, params, request, fetch }) => {

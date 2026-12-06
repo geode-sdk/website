@@ -1,11 +1,11 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import type { PageData } from "./$types.js";
-    import Search from "$lib/components/Search.svelte";
-    import { clamp } from "$lib/api/helpers";
-    import Pagination from "$lib/components/Pagination.svelte";
-    import DeveloperCard from "$lib/components/DeveloperCard.svelte";
-    import LoadingCircle from "$lib/components/LoadingCircle.svelte";
+    import Search from "#lib/components/Search.svelte";
+    import { clamp } from "#lib/api/helpers.ts";
+    import Pagination from "#lib/components/Pagination.svelte";
+    import DeveloperCard from "#lib/components/DeveloperCard.svelte";
+    import LoadingCircle from "#lib/components/LoadingCircle.svelte";
 
     interface Props {
         data: PageData;

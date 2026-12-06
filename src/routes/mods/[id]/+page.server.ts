@@ -4,15 +4,15 @@ import {
     type Paginated,
     type GetModVersionsParams,
     SetTokensResult,
-} from "$lib/api/index-repository.js";
-import { getCachedTags } from "$lib/server/cache.js";
-import { toIntSafe } from "$lib/api/helpers.js";
-import type { ServerTag } from "$lib/api/models/base.js";
-import type { ModStatus, ServerModVersion, ServerModVersionThreadComment } from "$lib/api/models/mod-version.js";
+} from "#lib/api/index-repository.js";
+import { getCachedTags } from "#lib/server/cache.js";
+import { toIntSafe } from "#lib/api/helpers.js";
+import type { ServerTag } from "#lib/api/models/base.js";
+import type { ModStatus, ServerModVersion, ServerModVersionThreadComment } from "#lib/api/models/mod-version.js";
 import type { Actions, PageServerLoad } from "./$types.js";
 import { error, fail } from "@sveltejs/kit";
-import type { ServerMod, ServerModDeprecation } from "$lib/api/models/mod";
-import { tryCreateAuthenticatedClient } from "$lib/server";
+import type { ServerMod, ServerModDeprecation } from "#lib/api/models/mod.ts";
+import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 
 export const actions: Actions = {
     update_mod_version: async ({ cookies, request, params, fetch }) => {

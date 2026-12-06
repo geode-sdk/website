@@ -1,18 +1,18 @@
 <script lang="ts">
     import "../app.css";
     import type { Snippet } from "svelte";
-    import Button from "$lib/components/Button.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import Row from "$lib/components/Row.svelte";
-    import Link from "$lib/components/Link.svelte";
-    import Dot from "$lib/components/Dot.svelte";
-    import Waves from "$lib/components/Waves.svelte";
-    import Icon from "$lib/components/Icon.svelte";
-    import ProsperNewSession from "$lib/components/ProsperNewSession.svelte";
-    import { adsOptedOut, privacyOptedOut, setPrivacyOptOut, trackingOptedOut } from "$lib/privacy";
+    import Button from "#lib/components/Button.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import Row from "#lib/components/Row.svelte";
+    import Link from "#lib/components/Link.svelte";
+    import Dot from "#lib/components/Dot.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import Icon from "#lib/components/Icon.svelte";
+    import ProsperNewSession from "#lib/components/ProsperNewSession.svelte";
+    import { adsOptedOut, privacyOptedOut, setPrivacyOptOut, trackingOptedOut } from "#lib/privacy.ts";
     import { onMount } from "svelte";
     import type { LayoutData } from "./$types";
-    import { setUserContext } from "$lib/context/user";
+    import { setUserContext } from "#lib/context/user.ts";
     import { PUBLIC_GTAG_ID } from "$app/env/public";
 
     interface Props {
@@ -127,7 +127,7 @@
 
 <style lang="css">
     .bg {
-        background-image: url("$lib/assets/bgart-blur.png");
+        background-image: url("../lib/assets/bgart-blur.png");
         background-size: contain;
         background-repeat: repeat-y;
 
@@ -145,7 +145,7 @@
         top: 0;
         bottom: 0;
 
-        background-image: url("$lib/assets/sideart.png");
+        background-image: url("../lib/assets/sideart.png");
         background-size: contain;
         background-repeat: repeat-y;
 

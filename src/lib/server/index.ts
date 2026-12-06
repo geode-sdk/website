@@ -1,5 +1,5 @@
 import type { Cookies } from "@sveltejs/kit";
-import { IndexClient } from "$lib/api/index-repository";
+import { IndexClient } from "#lib/api/index-repository.ts";
 
 type GlobalFetch = typeof fetch;
 

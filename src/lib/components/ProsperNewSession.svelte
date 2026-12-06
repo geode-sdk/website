@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { adsOptedOut } from "$lib/privacy";
-    import { getUserContext } from "$lib/context/user";
+    import { adsOptedOut } from "#lib/privacy.ts";
+    import { getUserContext } from "#lib/context/user.ts";
 
     const user = $derived(getUserContext());
 

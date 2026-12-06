@@ -1,12 +1,12 @@
 <script lang="ts">
-    import type { ServerModVersionThreadComment, ServerModVersionThreadLock } from "$lib/api/models/mod-version";
-    import type { Paginated } from "$lib/api/index-repository";
+    import type { ServerModVersionThreadComment, ServerModVersionThreadLock } from "#lib/api/models/mod-version.ts";
+    import type { Paginated } from "#lib/api/index-repository.ts";
     import ModThreadList from "./ModThreadList.svelte";
     import ModThreadCommentForm from "./ModThreadCommentForm.svelte";
     import InfoBox from "../InfoBox.svelte";
-    import type { ServerDeveloperProfile } from "$lib/api/models/base";
-    import { getUserContext } from "$lib/context/user";
-    import { getModContext } from "$lib/context/mod";
+    import type { ServerDeveloperProfile } from "#lib/api/models/base.ts";
+    import { getUserContext } from "#lib/context/user.ts";
+    import { getModContext } from "#lib/context/mod.ts";
     import { enhance } from "$app/forms";
     import Button from "../Button.svelte";
     import Icon from "../Icon.svelte";

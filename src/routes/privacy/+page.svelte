@@ -1,6 +1,6 @@
 <script lang="ts">
-    import Waves from "$lib/components/Waves.svelte";
-    import GeodeMarkdown from "$lib/components/GeodeMarkdown.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import GeodeMarkdown from "#lib/components/GeodeMarkdown.svelte";
     import ppolicy from "../../../privacy-policy.md?raw";
 </script>
 
