@@ -1,4 +1,4 @@
-import { browser } from "$app/environment";
+import { browser } from "$app/env";
 
 const ADS_OPTOUT_KEY = "geode-ads-optout";
 const TRACKING_OPTOUT_KEY = "geode-tracking-optout";

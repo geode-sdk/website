@@ -13,7 +13,7 @@
     import { onMount } from "svelte";
     import type { LayoutData } from "./$types";
     import { setUserContext } from "$lib/context/user";
-    import { env as publicEnv } from "$env/dynamic/public";
+    import { PUBLIC_GTAG_ID } from "$app/env/public";
 
     interface Props {
         data: LayoutData;
@@ -24,7 +24,7 @@
     let { data, children, nav }: Props = $props();
 
     setUserContext(() => data.loggedInUser);
-    const GID = publicEnv.PUBLIC_GTAG_ID ?? "";
+    const GID = PUBLIC_GTAG_ID ?? "";
 
     let privacyOff: boolean | undefined = $state();
 

@@ -1,7 +1,7 @@
-import { env as privateEnv } from "$env/dynamic/private";
+import { PRIVATE_REDIS_URL } from "$app/env/private";
 import { createClient } from "redis";
 
-const redisUrl = privateEnv.PRIVATE_REDIS_URL || null;
+const redisUrl = PRIVATE_REDIS_URL || null;
 
 export const redis = redisUrl ? createClient({ url: redisUrl }) : null;
 

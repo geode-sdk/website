@@ -1,4 +1,4 @@
-import { env as publicEnv } from "$env/dynamic/public";
+import { PUBLIC_API_ENDPOINT } from "$app/env/public";
 
 import type { ServerDeveloper, ServerDeveloperProfile, ServerTag } from "./models/base";
 import type { ServerMod, ServerModDeprecation, ServerSimpleMod } from "./models/mod.js";
@@ -14,7 +14,7 @@ import type { ServerStats } from "./models/stats";
 import type { Cookies } from "@sveltejs/kit";
 import { setCookieTokens } from "$lib/api/tokens";
 
-const BASE_URL = publicEnv.PUBLIC_API_ENDPOINT || "https://api.geode-sdk.org";
+const BASE_URL = PUBLIC_API_ENDPOINT || "https://api.geode-sdk.org";
 
 export interface Paginated<T> {
     data: T[];
@@ -69,7 +69,6 @@ export interface ModSearchParams {
 export interface UpdateModBody {
     featured: boolean;
 }
-
 export interface CreateModBody {
     download_link: string;
 }
@@ -85,35 +84,28 @@ export interface GetModVersionsParams {
 export interface CreateModVersionBody {
     download_link: string;
 }
-
 export interface UpdateModVersionBody {
     status: ModStatus;
     info?: string;
 }
-
 export interface GetSelfModsParams {
     status?: ModStatus;
 }
-
 export interface DeveloperSearchParams {
     query?: string;
     page?: number;
     per_page?: number;
 }
-
 export interface UpdateDeveloperBody {
     admin?: boolean;
     verified?: boolean;
 }
-
 export interface AddDeveloperBody {
     username: string;
 }
-
 export interface UpdateProfileBody {
     display_name: string;
 }
-
 export interface ModLogoCacheParams {
     version?: string;
     status?: ModStatus;
