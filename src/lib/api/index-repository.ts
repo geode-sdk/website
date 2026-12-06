@@ -117,6 +117,24 @@ export interface RegisterBody {
 export interface UpdateProfileBody {
     display_name: string;
 }
+export interface ChangePasswordBody {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+}
+export interface EmailRequestBody {
+    email: string;
+    password: string;
+    /** replace a pending request instead of failing with a conflict */
+    force?: boolean;
+}
+export interface EmailSetupBody {
+    email: string;
+    password: string;
+    password_confirmation: string;
+    /** replace a pending request instead of failing with a conflict */
+    force?: boolean;
+}
 export interface ModLogoCacheParams {
     version?: string;
     status?: ModStatus;
@@ -999,6 +1017,162 @@ export class IndexClient {
                 }),
                 method: "PUT",
                 body: JSON.stringify(body),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async changePassword(body: ChangePasswordBody): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/password/change`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async startGitHubLink(): Promise<string> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/github/link`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                }),
+                method: "POST",
+            });
+        });
+
+        const data: BaseRequest<string> = await r.json();
+        return this.validate(data);
+    }
+
+    async finishGitHubLink(code: string, state: string): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/github/link/callback`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ code, state }),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async unlinkGitHub(password: string): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/github/unlink`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ password }),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async startEmailSetup(body: EmailSetupBody): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/email/setup`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async verifyEmailSetup(requestId: string): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/email/setup/verify`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ request_id: requestId }),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async startEmailChange(body: EmailRequestBody): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/email/change`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async verifyEmailChange(requestId: string): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/email/change/verify`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ request_id: requestId }),
             });
         });
 

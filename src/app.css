@@ -218,6 +218,12 @@
     text-overflow: ellipsis;
 }
 
+/* secondary text: field hints, notes under a form, empty states */
+.hint {
+    font-size: var(--font-size-small);
+    color: var(--text-300);
+}
+
 /* blocks shared across pages */
 
 .page-title {

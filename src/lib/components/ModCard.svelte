@@ -218,6 +218,8 @@
     }
 
     .mod-background {
+        --link-color: var(--text-50);
+        --link-decoration: none;
         --card-base-color: var(--background-500);
         --card-icon-base-color: var(--secondary-300);
         --card-icon-hover-color: var(--primary-300);

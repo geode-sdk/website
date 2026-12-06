@@ -55,6 +55,9 @@
 
 <style>
     article.version {
+        --link-color: var(--text-50);
+        --link-decoration: none;
+
         display: flex;
         flex-direction: column;
         align-items: stretch;
