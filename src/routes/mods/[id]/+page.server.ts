@@ -188,7 +188,11 @@ export const actions: Actions = {
                 await client.uploadCommentAttachments(id, version, created.id, files);
             } catch (e) {
                 const msg = e instanceof IndexError ? e.message : "unknown error";
-                return { action: "comment", success: true, attachmentError: `Comment posted, but attachments failed: ${msg}` };
+                return {
+                    action: "comment",
+                    success: true,
+                    attachmentError: `Comment posted, but attachments failed: ${msg}`,
+                };
             }
         }
 
@@ -451,5 +455,16 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
         tags = await getCachedTags(client);
     } catch (e) {}
 
-    return { mod, deprecation, version, versions, tags, version_params, thread, comments, comment_page, comment_per_page };
+    return {
+        mod,
+        deprecation,
+        version,
+        versions,
+        tags,
+        version_params,
+        thread,
+        comments,
+        comment_page,
+        comment_per_page,
+    };
 };

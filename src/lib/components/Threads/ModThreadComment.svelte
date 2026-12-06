@@ -20,7 +20,7 @@
 
     let { comment, version, lock }: Props = $props();
 
-    const displayedComment = $derived(() => comment.comment.replaceAll('\n', '<br>'));
+    const displayedComment = $derived(() => comment.comment.replaceAll("\n", "<br>"));
 
     const currentUser = $derived(getUserContext());
     const isAdmin = $derived(currentUser?.admin === true);
@@ -33,7 +33,10 @@
     let error: string | null = $state(null);
     let submitting = $state(false);
 
-    function submitHandler(failMessage: string, opts?: { onSuccess?: () => void; onFailure?: () => void }): SubmitFunction {
+    function submitHandler(
+        failMessage: string,
+        opts?: { onSuccess?: () => void; onFailure?: () => void },
+    ): SubmitFunction {
         return () => {
             submitting = true;
             return async ({ result, update }) => {
@@ -137,22 +140,28 @@
                                             <input type="hidden" name="attachment_id" value={att.id} />
                                             <button
                                                 type="submit"
-                                                class="text-sm text-red-300 cursor-pointer"
+                                                class="cursor-pointer text-sm text-red-300"
                                                 disabled={submitting}
-                                                title="Confirm delete">Yes</button>
+                                                title="Confirm delete">
+                                                Yes
+                                            </button>
                                             <button
                                                 type="button"
-                                                class="text-text-400 text-sm cursor-pointer"
+                                                class="text-text-400 cursor-pointer text-sm"
                                                 title="Cancel delete"
-                                                onclick={() => (confirmingDeleteAttachmentId = null)}>No</button>
+                                                onclick={() => (confirmingDeleteAttachmentId = null)}>
+                                                No
+                                            </button>
                                         </form>
                                     {:else}
                                         <button
                                             type="button"
-                                            class="bg-background-950 cursor-pointer absolute top-1 right-1 rounded px-2 text-red-300"
+                                            class="bg-background-950 absolute top-1 right-1 cursor-pointer rounded px-2 text-red-300"
                                             aria-label="remove attachment"
                                             title="Remove attachment"
-                                            onclick={() => (confirmingDeleteAttachmentId = att.id)}>✕</button>
+                                            onclick={() => (confirmingDeleteAttachmentId = att.id)}>
+                                            ✕
+                                        </button>
                                     {/if}
                                 {/if}
                             </div>

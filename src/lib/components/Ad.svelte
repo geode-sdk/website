@@ -22,9 +22,7 @@
 
         const handleAdd = function (admanager: any, scope: any) {
             if (placementName.includes(",")) {
-                const [desktopPlacement, mobilePlacement] = placementName
-                    .split(",")
-                    .map((p) => p.trim());
+                const [desktopPlacement, mobilePlacement] = placementName.split(",").map((p) => p.trim());
                 placement = scope.Config.buildPlacement((configBuilder: any) => {
                     configBuilder.add(desktopPlacement);
                     configBuilder.addDefaultOrUnique(mobilePlacement).setBreakPoint("mobile");
@@ -37,9 +35,7 @@
                     "mobile_horizontal_sticky",
                     "video_slider",
                 ].includes(placementName);
-                placement = scope.Config.get(placementName, alias).display(
-                    isStickyOrVideoSlider ? { body: true } : el
-                );
+                placement = scope.Config.get(placementName, alias).display(isStickyOrVideoSlider ? { body: true } : el);
             }
 
             if (placementName.includes("desktop_takeover") && el) {

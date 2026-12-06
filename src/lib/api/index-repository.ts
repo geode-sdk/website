@@ -629,17 +629,14 @@ export class IndexClient {
         await this.checkAndTryRefreshAuth();
 
         const r = await this.withRetry(async () => {
-            return await this.fetch(
-                `${BASE_URL}/v1/mods/${id}/versions/${version}/submission/comments/${commentId}`,
-                {
-                    headers: new Headers({
-                        Authorization: `Bearer ${this.token}`,
-                        "Content-Type": "application/json",
-                    }),
-                    method: "PUT",
-                    body: JSON.stringify(body),
-                },
-            );
+            return await this.fetch(`${BASE_URL}/v1/mods/${id}/versions/${version}/submission/comments/${commentId}`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "PUT",
+                body: JSON.stringify(body),
+            });
         });
 
         if (!this.isSuccess(r.status)) {
@@ -652,15 +649,12 @@ export class IndexClient {
         await this.checkAndTryRefreshAuth();
 
         const r = await this.withRetry(async () => {
-            return await this.fetch(
-                `${BASE_URL}/v1/mods/${id}/versions/${version}/submission/comments/${commentId}`,
-                {
-                    headers: new Headers({
-                        Authorization: `Bearer ${this.token}`,
-                    }),
-                    method: "DELETE",
-                },
-            );
+            return await this.fetch(`${BASE_URL}/v1/mods/${id}/versions/${version}/submission/comments/${commentId}`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                }),
+                method: "DELETE",
+            });
         });
 
         if (!this.isSuccess(r.status)) {
@@ -669,11 +663,7 @@ export class IndexClient {
         }
     }
 
-    async updateSubmission(
-        id: string,
-        version: string,
-        body: { lock: ServerModVersionThreadLock },
-    ): Promise<void> {
+    async updateSubmission(id: string, version: string, body: { lock: ServerModVersionThreadLock }): Promise<void> {
         await this.checkAndTryRefreshAuth();
 
         const r = await this.withRetry(async () => {
@@ -730,12 +720,7 @@ export class IndexClient {
         return this.validate<ServerModVersionThreadAttachment[]>(data);
     }
 
-    async deleteCommentAttachment(
-        id: string,
-        version: string,
-        commentId: number,
-        attachmentId: number,
-    ): Promise<void> {
+    async deleteCommentAttachment(id: string, version: string, commentId: number, attachmentId: number): Promise<void> {
         await this.checkAndTryRefreshAuth();
 
         const r = await this.withRetry(async () => {

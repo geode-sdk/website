@@ -21,7 +21,7 @@
                     });
                 },
                 {
-                    threshold: 0.50,
+                    threshold: 0.5,
                 },
             );
             observer.observe(node);

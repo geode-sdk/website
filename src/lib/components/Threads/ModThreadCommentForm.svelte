@@ -19,8 +19,7 @@
         }
 
         const submitButton = document.querySelector("#mod-thread-new-comment-form button[type='submit']") as
-            | HTMLButtonElement
-            | undefined;
+            HTMLButtonElement | undefined;
         submitButton?.click();
     };
 
@@ -50,9 +49,10 @@
                 name="comment"
                 id="mod-thread-comment"
                 placeholder="Enter your new comment here"
-                class="h-full max-h-60 min-h-30 border-b-0 rounded-b-none" />
+                class="h-full max-h-60 min-h-30 rounded-b-none border-b-0" />
         </div>
-        <div class="flex border-background-800 border-2 border-t-0 items-center justify-between flex-wrap gap-2 rounded rounded-t-none p-2">
+        <div
+            class="border-background-800 flex flex-wrap items-center justify-between gap-2 rounded rounded-t-none border-2 border-t-0 p-2">
             <small>Press Enter to post. Press Shift + Enter to go on a new line.</small>
             <div class="flex gap-2">
                 <FileInput id="mod-thread-comment-files" name="files" accept="image/*" multiple size="small" />

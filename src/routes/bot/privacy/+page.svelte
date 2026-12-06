@@ -12,7 +12,7 @@
 <Waves type="top" />
 
 <div class="px-2">
-    <h1 class="font-heading mt-30 mb-15 text-5xl font-bold text-center">Geode Discord Bot Privacy Policy</h1>
+    <h1 class="font-heading mt-30 mb-15 text-center text-5xl font-bold">Geode Discord Bot Privacy Policy</h1>
     <section class="markdown mx-auto">
         <GeodeMarkdown source={ppolicy} />
     </section>
