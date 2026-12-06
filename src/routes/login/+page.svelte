@@ -1,38 +1,95 @@
-<script>
+<script lang="ts">
+    import { enhance } from "$app/forms";
     import Button from "#lib/components/Button.svelte";
+    import Card from "#lib/components/Card.svelte";
+    import Divider from "#lib/components/Divider.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import Link from "#lib/components/Link.svelte";
     import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
+    import Field from "#lib/components/ui/Field.svelte";
+    import TextInput from "#lib/components/ui/TextInput.svelte";
+    import type { ActionData } from "./$types.js";
 
-    let githubLoading = $state(false);
+    interface Props {
+        form: ActionData;
+    }
+
+    const { form }: Props = $props();
+
+    let loading = $state(false);
 </script>
 
 <svelte:head>
-    <title>Login | Geode</title>
-    <meta name="description" content="Developer Login" />
+    <title>Sign in | Geode</title>
+    <meta name="description" content="Sign in" />
 </svelte:head>
 
-<div class="card">
-    <h2>Developer login</h2>
-    <LoadingOverlay size="small" loading={githubLoading}>
-        <Button icon="github" href="/login/github/start" onclick={() => (githubLoading = true)}>
-            Sign in with GitHub
-        </Button>
-    </LoadingOverlay>
-</div>
+<section class="login">
+    <Card padding="var(--gap-big)" cubeJump>
+        <div class="stack">
+            <h2>Sign in</h2>
+            <LoadingOverlay size="small" {loading}>
+                <div class="stack" style:--stack-gap="var(--gap-normal)">
+                    <Button icon="github" href="/login/github/start" onclick={() => (loading = true)}>
+                        Sign in with GitHub
+                    </Button>
+                    <Divider />
+                    {#if form?.message}
+                        <InfoBox type="error">{form.message}</InfoBox>
+                    {/if}
+                    <form
+                        method="POST"
+                        action="?/login"
+                        use:enhance={() => {
+                            loading = true;
+                            return async ({ update }) => {
+                                await update();
+                                loading = false;
+                            };
+                        }}>
+                        <fieldset class="stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
+                            <Field label="Email">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput
+                                        {id}
+                                        type="email"
+                                        name="email"
+                                        placeholder="you@example.com"
+                                        aria-describedby={describedBy} />
+                                {/snippet}
+                            </Field>
+                            <Field label="Password">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput {id} type="password" name="password" aria-describedby={describedBy} />
+                                {/snippet}
+                            </Field>
+                            <Button type="submit" bold design="primary-filled">Sign in</Button>
+                        </fieldset>
+                    </form>
+                    <Divider />
+                    <p class="signup">
+                        <Link href="register">Create an account</Link>
+                    </p>
+                </div>
+            </LoadingOverlay>
+        </div>
+    </Card>
+</section>
 
 <style>
-    .card {
-        margin-top: 2em;
-
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-
-        gap: 2em;
-
-        padding: 1em;
+    .login {
+        inline-size: min(26rem, 100% - 2 * var(--gutter));
+        margin-block: var(--gap-immense);
     }
 
-    h2 {
+    fieldset {
         margin: 0;
+        padding: 0;
+        border: 0;
+        min-inline-size: 0;
+    }
+
+    .signup {
+        text-align: center;
     }
 </style>

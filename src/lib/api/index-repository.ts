@@ -124,15 +124,31 @@ export class IndexClient {
     private refreshToken: string | null;
     private _lastAuthStatus: SetTokensResult | null = null;
     private readonly fetch: typeof fetch;
+    private readonly clientAddress: string | null;
 
-    constructor(options: { token?: string; refreshToken?: string; fetch?: GlobalFetch } = {}) {
+    constructor(
+        options: { token?: string; refreshToken?: string; fetch?: GlobalFetch; clientAddress?: string } = {},
+    ) {
         this.token = options.token ?? null;
         this.refreshToken = options.refreshToken ?? null;
         this.fetch = options.fetch ?? fetch;
+        this.clientAddress = options.clientAddress ?? null;
+    }
+
+    private forwardedHeaders(): Record<string, string> {
+        return this.clientAddress ? { "X-Forwarded-For": this.clientAddress } : {};
     }
 
     private isSuccess(status: number): boolean {
         return status >= 200 && status < 300;
+    }
+
+    private async tryJson<T>(res: Response): Promise<T | null> {
+        try {
+            return (await res.json()) as T;
+        } catch {
+            return null;
+        }
     }
 
     private validate<T>(data: BaseRequest<T>) {
@@ -228,6 +244,29 @@ export class IndexClient {
 
         this._lastAuthStatus = SetTokensResult.UNSET;
         return SetTokensResult.UNSET;
+    }
+
+    async login(email: string, password: string): Promise<{ access_token: string; refresh_token: string }> {
+        const url = new URL(`${BASE_URL}/v1/login`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+        });
+
+        if (!this.isSuccess(res.status)) {
+            const json = await this.tryJson<BaseRequest<never>>(res);
+
+            throw new IndexError(json?.error ?? 'Failed to login');
+        }
+
+        const json: BaseRequest<{ access_token: string, refresh_token: string }> = await res.json();
+        const validated = this.validate(json);
+
+        this.token = validated.access_token;
+        this.refreshToken = validated.refresh_token;
+        return validated;
     }
 
     async startGitHubAuth(): Promise<string> {
@@ -473,10 +512,10 @@ export class IndexClient {
             url,
             this.token
                 ? {
-                      headers: new Headers({
-                          Authorization: `Bearer ${this.token}`,
-                      }),
-                  }
+                    headers: new Headers({
+                        Authorization: `Bearer ${this.token}`,
+                    }),
+                }
                 : undefined,
         );
         const data: BasePaginatedRequest<ServerModVersion> = await r.json();
@@ -489,10 +528,10 @@ export class IndexClient {
             `${BASE_URL}/v1/mods/${id}/versions/${version}`,
             this.token
                 ? {
-                      headers: new Headers({
-                          Authorization: `Bearer ${this.token}`,
-                      }),
-                  }
+                    headers: new Headers({
+                        Authorization: `Bearer ${this.token}`,
+                    }),
+                }
                 : undefined,
         );
         const data = await r.json();
