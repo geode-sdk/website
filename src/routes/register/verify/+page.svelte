@@ -20,7 +20,7 @@
 
 <svelte:head>
     <title>Confirm your email | Geode</title>
-    <meta name="description" content="Finish creating your Geode account" />
+    <meta name="description" content="Finish creating your account" />
 </svelte:head>
 
 <section class="verify">

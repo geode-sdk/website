@@ -103,6 +103,11 @@ export interface UpdateDeveloperBody {
 export interface AddDeveloperBody {
     username: string;
 }
+export interface ResetPasswordBody {
+    token: string;
+    password: string;
+    password_confirmation: string;
+}
 export interface RegisterBody {
     username: string;
     email: string;
@@ -311,6 +316,38 @@ export class IndexClient {
         this.token = validated.access_token;
         this.refreshToken = validated.refresh_token;
         return validated;
+    }
+
+    async forgotPassword(email: string): Promise<void> {
+        const url = new URL(`${BASE_URL}/v1/forgot-password`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify({ email }),
+        });
+
+        if (!this.isSuccess(res.status)) {
+            const json = await this.tryJson<BaseRequest<never>>(res);
+
+            throw new IndexError(json?.error || "Failed to send the reset link");
+        }
+    }
+
+    async resetPassword(body: ResetPasswordBody): Promise<void> {
+        const url = new URL(`${BASE_URL}/v1/reset-password`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify(body),
+        });
+
+        if (!this.isSuccess(res.status)) {
+            const json = await this.tryJson<BaseRequest<never>>(res);
+
+            throw new IndexError(json?.error || "Failed to change your password");
+        }
     }
 
     async startGitHubAuth(): Promise<string> {

@@ -63,6 +63,9 @@
                                     <TextInput {id} type="password" name="password" aria-describedby={describedBy} />
                                 {/snippet}
                             </Field>
+                            <p class="forgot">
+                                <Link href="/forgot-password">Forgot password?</Link>
+                            </p>
                             <Button type="submit" bold design="primary-filled">Sign in</Button>
                         </fieldset>
                     </form>
@@ -91,5 +94,10 @@
 
     .signup {
         text-align: center;
+    }
+
+    .forgot {
+        text-align: end;
+        font-size: var(--font-size-small);
     }
 </style>
