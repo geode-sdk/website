@@ -20,12 +20,12 @@ export const actions: Actions = {
 
         const email = data.get("email");
         if (!email || typeof email != "string") {
-            return fail(400, { message: "missing email" });
+            return fail(400, { message: "Enter your email address" });
         }
 
         const password = data.get("password");
         if (!password || typeof password != "string") {
-            return fail(400, { message: "missing password" });
+            return fail(400, { message: "Enter your password" });
         }
 
         try {

@@ -103,6 +103,12 @@ export interface UpdateDeveloperBody {
 export interface AddDeveloperBody {
     username: string;
 }
+export interface RegisterBody {
+    username: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+}
 export interface UpdateProfileBody {
     display_name: string;
 }
@@ -262,6 +268,44 @@ export class IndexClient {
         }
 
         const json: BaseRequest<{ access_token: string, refresh_token: string }> = await res.json();
+        const validated = this.validate(json);
+
+        this.token = validated.access_token;
+        this.refreshToken = validated.refresh_token;
+        return validated;
+    }
+
+    async register(body: RegisterBody): Promise<void> {
+        const url = new URL(`${BASE_URL}/v1/register`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify(body),
+        });
+
+        if (!this.isSuccess(res.status)) {
+            const json = await this.tryJson<BaseRequest<never>>(res);
+
+            throw new IndexError(json?.error || "Failed to register");
+        }
+    }
+
+    async verifyRegistration(token: string): Promise<{ access_token: string; refresh_token: string }> {
+        const url = new URL(`${BASE_URL}/v1/register/verify`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify({ token }),
+        });
+
+        const json = await this.tryJson<BaseRequest<{ access_token: string; refresh_token: string }>>(res);
+
+        if (!this.isSuccess(res.status) || !json) {
+            throw new IndexError(json?.error || "Failed to confirm your email");
+        }
+
         const validated = this.validate(json);
 
         this.token = validated.access_token;
