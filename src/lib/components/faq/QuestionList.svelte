@@ -9,18 +9,22 @@
     const { faqs }: Props = $props();
 </script>
 
-<div>
+<div class="categories | flow">
     {#each faqs as faq}
-        <section class="not-last:mb-6">
-            <h2 class="text-text-50 my-2 text-3xl group-first:mt-0">{faq.category}</h2>
+        <section class="stack">
+            <h2>{faq.category}</h2>
             {#each faq.questions as question (question.id)}
-                <div class="mb-2">
-                    <QuestionListItem
-                        {question}
-                        alert={faq.category === "new-gd-update-geode-broken" ||
-                            faq.category === "new-gd-update-geode-released"} />
-                </div>
+                <QuestionListItem
+                    {question}
+                    alert={faq.category === "new-gd-update-geode-broken" ||
+                        faq.category === "new-gd-update-geode-released"} />
             {/each}
         </section>
     {/each}
 </div>
+
+<style>
+    .categories {
+        --flow-size: var(--gap-normal);
+    }
+</style>

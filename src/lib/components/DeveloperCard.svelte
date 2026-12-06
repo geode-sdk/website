@@ -14,11 +14,13 @@
     <div class="left-side">
         <Link href="developers/{developer.id}">
             <div class="link-container">
-                <img
-                    src={`https://avatars.githubusercontent.com/u/${developer.github_id}`}
-                    width="50"
-                    height="50"
-                    alt="developer {developer.id}" />
+                {#if developer.github_id !== null}
+                    <img
+                        src={`https://avatars.githubusercontent.com/u/${developer.github_id}`}
+                        width="50"
+                        height="50"
+                        alt="developer {developer.id}" />
+                {/if}
                 <div>
                     <p class="display-name">{developer.display_name}</p>
                     <p class="username">
@@ -38,7 +40,7 @@
     </div>
 </div>
 
-<style lang="css">
+<style>
     .aside {
         --card-base-color: var(--background-500);
         --card-icon-base-color: var(--secondary-300);
@@ -46,12 +48,12 @@
         background-color: color-mix(in srgb, var(--card-base-color) 15%, transparent);
 
         display: flex;
-        gap: 0.5rem;
+        gap: var(--gap-small);
         align-items: center;
         justify-content: space-between;
 
-        padding: 1rem;
-        border-radius: 0.5rem;
+        padding: var(--gap-normal);
+        border-radius: var(--radius-normal);
 
         transition: background-color var(--transition-duration);
 
@@ -61,7 +63,7 @@
     }
 
     img {
-        border-radius: 0.5rem;
+        border-radius: var(--radius-normal);
     }
 
     .left-side {
@@ -72,20 +74,20 @@
     .right-side {
         display: flex;
         justify-content: flex-end;
-        gap: 0.5rem;
+        gap: var(--gap-small);
         flex-grow: 5;
     }
 
     .link-container {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--gap-small);
     }
 
     .display-name {
-        font-size: 1.2rem;
+        font-size: var(--font-size-large);
     }
 
     .username {
-        font-size: 0.8rem;
+        font-size: var(--font-size-small);
     }
 </style>

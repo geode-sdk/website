@@ -16,7 +16,7 @@
     let { comments, version, lock, page, perPage, onChangePage }: Props = $props();
 </script>
 
-<div class="flex flex-col gap-3">
+<div class="comments | stack">
     <Pagination
         label="comments"
         labelOne="comment"
@@ -26,8 +26,19 @@
         {page}
         select={onChangePage} />
     {#each comments.data as comment (comment.id)}
-        <div class="border-background-800 border-b-2 border-solid pb-3">
+        <div class="comment">
             <ModThreadComment {comment} {version} {lock} />
         </div>
     {/each}
 </div>
+
+<style>
+    .comments {
+        --stack-gap: var(--gap-normal);
+    }
+
+    .comment {
+        padding-bottom: var(--gap-normal);
+        border-bottom: 2px solid var(--background-800);
+    }
+</style>

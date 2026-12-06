@@ -11,7 +11,7 @@
 </script>
 
 <Card semitransparent>
-    <nav class="flex flex-col gap-2">
+    <nav class="stack">
         {#each faqs as faq (faq.id)}
             <QuestionNavItem {faq} />
         {/each}

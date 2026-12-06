@@ -1,8 +1,6 @@
 <script lang="ts">
     import type { Faq } from "#lib/types/faq.ts";
-    import { onMount } from "svelte";
     import { smoothScrollToElement } from "#lib/smooth-scroll.ts";
-    import { idText } from "typescript";
     import Card from "../Card.svelte";
 
     interface Props {
@@ -28,17 +26,13 @@
     };
 </script>
 
-<Card semitransparent class="bg-background-300/10">
-    <div class="group">
-        <h2 class="text-accent-300 my-2 text-xl group-first:mt-0">{faq.category}</h2>
-        <ul>
+<Card semitransparent --card-background="color-mix(in oklab, var(--background-300) 10%, transparent)">
+    <div class="flow">
+        <h2>{faq.category}</h2>
+        <ul role="list" class="stack">
             {#each faq.questions as { id, question } (id)}
-                <li class="my-1">
-                    <a
-                        id={`faq-nav-link-${id}`}
-                        class="hover:bg-primary-300/50 hover:border-primary-300/50 block cursor-pointer rounded-md border-3 border-transparent p-1 transition hover:border-solid"
-                        href={`#${id}`}
-                        onclick={(e) => smoothScroll(e)}>
+                <li>
+                    <a id={`faq-nav-link-${id}`} href={`#${id}`} onclick={(e) => smoothScroll(e)}>
                         {question}
                     </a>
                 </li>
@@ -46,3 +40,32 @@
         </ul>
     </div>
 </Card>
+
+<style>
+    h2 {
+        color: var(--accent-300);
+        font-size: var(--font-size-large);
+    }
+
+    ul {
+        --stack-gap: var(--gap-tiny);
+    }
+
+    a {
+        display: block;
+        padding: var(--gap-tiny);
+        color: inherit;
+        text-decoration: none;
+        border: 3px solid transparent;
+        border-radius: var(--radius-normal);
+        transition-property: background-color, border-color;
+        transition-duration: var(--transition-duration);
+        transition-timing-function: var(--transition-easing);
+        cursor: pointer;
+
+        &:hover {
+            background-color: color-mix(in oklab, var(--primary-300) 50%, transparent);
+            border-color: color-mix(in oklab, var(--primary-300) 50%, transparent);
+        }
+    }
+</style>

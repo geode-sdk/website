@@ -2,11 +2,9 @@
     import { serverTimestampToAgoString, serverTimestampToDateString, abbreviateNumber, formatNumber } from "#lib";
     import type { ServerMod } from "#lib/api/models/mod.js";
     import type { ServerModVersion } from "#lib/api/models/mod-version.js";
-    import Column from "./Column.svelte";
     import Icon from "./Icon.svelte";
     import Label from "./Label.svelte";
     import Link from "./Link.svelte";
-    import Row from "./Row.svelte";
     import VersionCards from "./VersionCards.svelte";
     import Button from "./Button.svelte";
 
@@ -19,43 +17,43 @@
 </script>
 
 <article class="version">
-    <div class="flex flex-col gap-2">
+    <div class="stack">
         <Link href={`/mods/${mod.id}?version=${version.version}`}>
             <h2>{version.version}</h2>
         </Link>
         {#if version.created_at}
-            <span class="card-info" title={serverTimestampToDateString(version.created_at)}>
+            <span class="card-info | with-icon" title={serverTimestampToDateString(version.created_at)}>
                 <Icon icon="time" />{"Released " + serverTimestampToAgoString(version.created_at)}
             </span>
         {/if}
-        <span class="card-info" title="{formatNumber(version.download_count)} downloads">
+        <span class="card-info | with-icon" title="{formatNumber(version.download_count)} downloads">
             <Icon icon="download" />
             {abbreviateNumber(version.download_count)} downloads
         </span>
-        <span class="card-info wide">
+        <span class="card-info | with-icon wide">
             <Icon icon="geode" />
             Minimum Geode version: <Label icon="geode" design="gray">
                 {version.geode}
             </Label>
         </span>
-        <span class="card-info short">
+        <span class="card-info | with-icon short">
             <Icon icon="geode" />
             {version.geode}
         </span>
-        <span class="card-info wide">
+        <span class="card-info | with-icon wide">
             <VersionCards gd={version.gd} longForm={true} />
         </span>
-        <span class="card-info short">
+        <span class="card-info | with-icon short">
             <VersionCards gd={version.gd} longForm={false} />
         </span>
     </div>
-    <div class="flex flex-col gap-2">
+    <div class="stack">
         <Button href={version.download_link} icon="download" design="primary-filled">Download .geode file</Button>
         <Button href="/faq#how-do-i-manually-install-mods" icon="help">How to install</Button>
     </div>
 </article>
 
-<style lang="css">
+<style>
     article.version {
         display: flex;
         flex-direction: column;
@@ -74,11 +72,6 @@
     }
 
     .card-info {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.5em;
-
         & > :global(.icon) {
             --icon-size: 1.2em;
             color: var(--secondary-300);

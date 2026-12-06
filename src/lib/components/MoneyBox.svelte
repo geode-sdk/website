@@ -35,28 +35,25 @@
     };
 </script>
 
-<div>
+<div class="with-icon">
     <Icon {icon} />
     <span class="countup" use:beginCount>{tween.current.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
     {text}
 </div>
 
-<style lang="css">
+<style>
     div {
         border: 0.15rem color-mix(in srgb, var(--background-300) 50%, transparent) solid;
-        border-radius: 0.5rem;
+        border-radius: var(--radius-normal);
 
         background-color: color-mix(in srgb, var(--background-500) 20%, transparent);
         color: var(--text-100);
-        font-size: 1.1em;
+        font-size: var(--font-size-large);
 
-        padding: 0.65rem;
-        font-family: var(--font-mono);
+        padding: var(--gap-small);
+        font-family: var(--font-monospace);
 
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.25em;
+        --with-icon-gap: var(--gap-tiny);
 
         & :global(svg) {
             opacity: 50%;

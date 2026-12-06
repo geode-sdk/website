@@ -53,7 +53,7 @@
             <GeodeLogo type="plain-mono" />
             <h1>Geode</h1>
         </Row>
-        <span class="text-shadow-md">
+        <span class="tagline">
             <Row
                 wrap="wrap"
                 --em-color="var(--accent-alt-300)"
@@ -158,10 +158,8 @@
                     and is designed to make the modding experience infinitely smoother for developers. Geode comes with a
                     <em>special hooking syntax</em>
                     as well as dozens of built-in
-                    <em>UI components</em>
-                    ,
-                    <em>utility functions</em>
-                    , and everything else needed to make mods.
+                    <em>UI components</em>,
+                    <em>utility functions</em>, and everything else needed to make mods.
                 </p>
                 <Row wrap="wrap">
                     <Button href="https://docs.geode-sdk.org/" design="secondary-filled">
@@ -216,9 +214,15 @@
 </div>
 
 <style lang="css">
+    .tagline {
+        text-shadow:
+            0 1px 1px rgb(0 0 0 / 0.1),
+            0 1px 2px rgb(0 0 0 / 0.1),
+            0 2px 4px rgb(0 0 0 / 0.1);
+    }
+
     h1 {
         margin: 0;
-        font-family: var(--font-heading);
         font-weight: 600;
         color: var(--text-50);
         font-size: var(--font-size-title);
