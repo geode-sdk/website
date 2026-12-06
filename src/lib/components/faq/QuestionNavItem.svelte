@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type { Faq } from "$lib/types/faq";
+    import type { Faq } from "#lib/types/faq.ts";
     import { onMount } from "svelte";
-    import { smoothScrollToElement } from "$lib/smooth-scroll";
+    import { smoothScrollToElement } from "#lib/smooth-scroll.ts";
     import { idText } from "typescript";
     import Card from "../Card.svelte";
 

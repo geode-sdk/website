@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { ServerGDVersion } from "$lib/api/models/mod-version";
+    import type { ServerGDVersion } from "#lib/api/models/mod-version.ts";
     import Icon from "./Icon.svelte";
     import Label from "./Label.svelte";
     import Row from "./Row.svelte";

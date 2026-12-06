@@ -1,11 +1,11 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import type { PageData, ActionData } from "./$types.js";
-    import ModCard from "$lib/components/ModCard.svelte";
-    import Waves from "$lib/components/Waves.svelte";
-    import Gap from "$lib/components/Gap.svelte";
-    import DevRoleChip from "$lib/components/DevRoleChip.svelte";
-    import Button from "$lib/components/Button.svelte";
+    import ModCard from "#lib/components/ModCard.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import Gap from "#lib/components/Gap.svelte";
+    import DevRoleChip from "#lib/components/DevRoleChip.svelte";
+    import Button from "#lib/components/Button.svelte";
 
     interface Props {
         data: PageData;

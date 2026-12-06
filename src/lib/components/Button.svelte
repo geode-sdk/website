@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     import type { Snippet } from "svelte";
-    import cx from "$lib/cx";
+    import cx from "#lib/cx.ts";
     import Icon from "./Icon.svelte";
     import type { ClassValue } from "clsx";
     import type { HTMLButtonAttributes, HTMLAnchorAttributes } from "svelte/elements";

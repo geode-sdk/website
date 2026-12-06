@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
     export type TabsContext = {
         tabs: Writable<{ id: string; name: string; icon: KnownIcon }[]>;
         selectedTab: Writable<string>;
@@ -10,7 +10,7 @@
     import type { Snippet } from "svelte";
     import { onDestroy, setContext } from "svelte";
     import { writable, type Writable } from "svelte/store";
-    import cx from "$lib/cx";
+    import cx from "#lib/cx.ts";
     import Icon from "./Icon.svelte";
     import Button from "./Button.svelte";
     interface Props {

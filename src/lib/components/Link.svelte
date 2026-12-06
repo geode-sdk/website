@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import type { KnownIcon } from "$lib";
-    import { pushState } from "$app/navigation";
+    import type { KnownIcon } from "#lib";
+    import { goto } from "$app/navigation";
     import Icon from "./Icon.svelte";
 
     interface Props {
@@ -34,7 +34,7 @@
             target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
             const url = new URL(window.location.href);
             url.hash = id;
-            pushState(url, {});
+            goto(url, { shallow: true });
         }
     }
 

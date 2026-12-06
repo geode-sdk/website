@@ -4,34 +4,34 @@
     import { enhance } from "$app/forms";
 
     import type { PageData, ActionData } from "./$types.js";
-    import { IndexClient } from "$lib/api/index-repository.js";
-    import Row from "$lib/components/Row.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import Button from "$lib/components/Button.svelte";
-    import Tabs from "$lib/components/Tabs.svelte";
-    import TabPage from "$lib/components/TabPage.svelte";
-    import Link from "$lib/components/Link.svelte";
-    import Icon from "$lib/components/Icon.svelte";
-    import Gap from "$lib/components/Gap.svelte";
-    import { serverTimestampToAgoString, serverTimestampToDateString, formatNumber, iconForTag } from "$lib";
-    import Waves from "$lib/components/Waves.svelte";
-    import Label from "$lib/components/Label.svelte";
-    import InfoBox from "$lib/components/InfoBox.svelte";
-    import VersionCards from "$lib/components/VersionCards.svelte";
-    import Pagination from "$lib/components/Pagination.svelte";
-    import LoadingOverlay from "$lib/components/LoadingOverlay.svelte";
-    import VersionCard from "$lib/components/VersionCard.svelte";
-    import Select from "$lib/components/Select.svelte";
-    import SelectOption from "$lib/components/SelectOption.svelte";
-    import type { ModStatus } from "$lib/api/models/mod-version.js";
-    import GeodeMarkdown from "$lib/components/GeodeMarkdown.svelte";
-    import ModLogo from "$lib/components/ModLogo.svelte";
-    import ModDevelopersList from "$lib/components/ModDevelopersList.svelte";
-    import ModThread from "$lib/components/Threads/ModThread.svelte";
-    import Card from "$lib/components/Card.svelte";
-    import Textarea from "$lib/components/ui/Textarea.svelte";
-    import { getUserContext } from "$lib/context/user.js";
-    import { setModContext } from "$lib/context/mod.js";
+    import { IndexClient } from "#lib/api/index-repository.js";
+    import Row from "#lib/components/Row.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import Button from "#lib/components/Button.svelte";
+    import Tabs from "#lib/components/Tabs.svelte";
+    import TabPage from "#lib/components/TabPage.svelte";
+    import Link from "#lib/components/Link.svelte";
+    import Icon from "#lib/components/Icon.svelte";
+    import Gap from "#lib/components/Gap.svelte";
+    import { serverTimestampToAgoString, serverTimestampToDateString, formatNumber, iconForTag } from "#lib";
+    import Waves from "#lib/components/Waves.svelte";
+    import Label from "#lib/components/Label.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import VersionCards from "#lib/components/VersionCards.svelte";
+    import Pagination from "#lib/components/Pagination.svelte";
+    import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
+    import VersionCard from "#lib/components/VersionCard.svelte";
+    import Select from "#lib/components/Select.svelte";
+    import SelectOption from "#lib/components/SelectOption.svelte";
+    import type { ModStatus } from "#lib/api/models/mod-version.js";
+    import GeodeMarkdown from "#lib/components/GeodeMarkdown.svelte";
+    import ModLogo from "#lib/components/ModLogo.svelte";
+    import ModDevelopersList from "#lib/components/ModDevelopersList.svelte";
+    import ModThread from "#lib/components/Threads/ModThread.svelte";
+    import Card from "#lib/components/Card.svelte";
+    import Textarea from "#lib/components/ui/Textarea.svelte";
+    import { getUserContext } from "#lib/context/user.js";
+    import { setModContext } from "#lib/context/mod.js";
     import { setContext, untrack } from "svelte";
 
     interface Props {
@@ -84,25 +84,25 @@
 
         params.set("status", status);
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
         searching = false;
     };
 
     const onChangePage = async (next_page: number) => {
         searching = true;
 
-        const params = new URLSearchParams(url_params);
+        const params = new URLSearchParams(url_params.toString());
         params.set("page", next_page.toString());
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
         searching = false;
     };
 
     const onChangeCommentPage = async (next_page: number) => {
-        const params = new URLSearchParams(url_params);
+        const params = new URLSearchParams(url_params.toString());
         params.set("comment_page", next_page.toString());
 
-        await goto(`/mods/${data.mod.id}?${params}`, { noScroll: true });
+        await goto(`/mods/${data.mod.id}?${params}`, { reset: false });
     };
 
     const getTagDisplay = (tag: string) => {
@@ -142,7 +142,7 @@
 <Waves type="top" />
 <Gap size="large" />
 
-<article class="w-full max-w-dvw mx-auto px-2 md:px-16 lg:px-54 xl:px-76 2xl:max-w-450">
+<article class="mx-auto w-full max-w-dvw px-2 md:px-16 lg:px-54 xl:px-76 2xl:max-w-450">
     <header class="mb-16">
         <div class="flex max-w-full flex-row items-center justify-center gap-2 text-xl">
             <ModLogo mod={data.mod} version={data.version} size="large" />
@@ -309,33 +309,38 @@
                                             <input type="url" required id="create-mod-download" name="download_link" />
                                         </div>
 
-                                <Button design="secondary-filled" type="submit">Submit</Button>
-                            </form>
-                            {#if owns_mod}
-                                <form method="POST" class="flow" action="?/add_developer" use:enhance>
-                                    <h2>Manage developers</h2>
-                                    <div class="form-control">
-                                        <label for="add-developer-name">Username:</label>
-                                        <input type="text" required id="add-developer-name" name="developer" />
-                                    </div>
+                                        <Button design="secondary-filled" type="submit">Submit</Button>
+                                    </form>
+                                    {#if owns_mod}
+                                        <form method="POST" class="flow" action="?/add_developer" use:enhance>
+                                            <h2>Manage developers</h2>
+                                            <div class="form-control">
+                                                <label for="add-developer-name">Username:</label>
+                                                <input type="text" required id="add-developer-name" name="developer" />
+                                            </div>
 
-                                    <Row justify="start" gap="tiny">
-                                        <Button type="submit" design="secondary-filled">Add</Button>
-                                        <Button type="submit" formaction="?/remove_developer" design="primary-filled">Remove</Button>
-                                    </Row>
-                                </form>
-                            {/if}
-                        </Column>
-                    </TabPage>
-                {/if}
-                {#if is_admin}
-                    <TabPage name="Admin" id="admin" icon="admin">
-                        <Column align="start">
-                            {#if form?.message}
-                                <InfoBox type="error">
-                                    Failed to perform action: {form.message}
-                                </InfoBox>
-                            {/if}
+                                            <Row justify="start" gap="tiny">
+                                                <Button type="submit" design="secondary-filled">Add</Button>
+                                                <Button
+                                                    type="submit"
+                                                    formaction="?/remove_developer"
+                                                    design="primary-filled">
+                                                    Remove
+                                                </Button>
+                                            </Row>
+                                        </form>
+                                    {/if}
+                                </Column>
+                            </TabPage>
+                        {/if}
+                        {#if is_admin}
+                            <TabPage name="Admin" id="admin" icon="admin">
+                                <Column align="start">
+                                    {#if form?.message}
+                                        <InfoBox type="error">
+                                            Failed to perform action: {form.message}
+                                        </InfoBox>
+                                    {/if}
 
                                     {#if form?.success}
                                         <InfoBox type="info">Action performed!</InfoBox>
@@ -365,7 +370,7 @@
                                             <div>
                                                 <label for="update-version-status">Status:</label>
                                                 <select
-                                                    class="bg-background-800 text-text-50 border border-background-400 rounded p-1 cursor-pointer [color-scheme:dark]"
+                                                    class="bg-background-800 text-text-50 border-background-400 cursor-pointer rounded border p-1 [color-scheme:dark]"
                                                     name="status"
                                                     id="update-version-status">
                                                     <option
@@ -440,7 +445,7 @@
                                         </Row>
                                     {/if}
                                 </Column>
-                                
+
                                 <h2>Dependencies</h2>
                                 {#if data.version.dependencies?.length}
                                     <div class="parent flow">
@@ -452,7 +457,9 @@
                                                         <Link href={`/mods/${dependency.mod_id}`}>
                                                             {dependency.mod_id}
                                                         </Link>
-                                                        <span class="dependency-version-text">{dependency.version.replace('=', 'v')}</span>
+                                                        <span class="dependency-version-text">
+                                                            {dependency.version.replace("=", "v")}
+                                                        </span>
                                                     </li>
                                                 {/each}
                                             </ul>
@@ -465,7 +472,9 @@
                                                         <Link href={`/mods/${dependency.mod_id}`}>
                                                             {dependency.mod_id}
                                                         </Link>
-                                                        <span class="dependency-version-text">{dependency.version.replace('=', 'v')}</span>
+                                                        <span class="dependency-version-text">
+                                                            {dependency.version.replace("=", "v")}
+                                                        </span>
                                                     </li>
                                                 {/each}
                                             </ul>
@@ -607,7 +616,9 @@
                                             <Link href={`/mods/${dependency.mod_id}`}>
                                                 {dependency.mod_id}
                                             </Link>
-                                            <span class="dependency-version-text">{dependency.version.replace('=', 'v')}</span>
+                                            <span class="dependency-version-text">
+                                                {dependency.version.replace("=", "v")}
+                                            </span>
                                         </li>
                                     </div>
                                 {/each}
@@ -622,7 +633,9 @@
                                             <Link href={`/mods/${dependency.mod_id}`}>
                                                 {dependency.mod_id}
                                             </Link>
-                                            <span class="dependency-version-text">{dependency.version.replace('=', 'v')}</span>
+                                            <span class="dependency-version-text">
+                                                {dependency.version.replace("=", "v")}
+                                            </span>
                                         </li>
                                     </div>
                                 {/each}
@@ -632,7 +645,6 @@
                 {:else}
                     <div>Mod has no dependencies.</div>
                 {/if}
-                
             </Card>
         </aside>
     </div>

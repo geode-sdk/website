@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { icons, type KnownIcon } from "$lib";
+    import { icons, type KnownIcon } from "#lib";
     import Icon from "@iconify/svelte";
 
     interface Props {
@@ -12,7 +12,7 @@
 
 <span class="icon">
     {#if icons[icon].startsWith("@:")}
-        {#await import(`$lib/assets/${icons[icon].substring("@:".length)}.json?raw`) then svg}
+        {#await import(`#lib/assets/${icons[icon].substring("@:".length)}.json?raw`) then svg}
             <Icon icon={JSON.parse(svg.default)} {inline} />
         {/await}
     {:else}

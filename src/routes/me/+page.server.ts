@@ -1,7 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types.js";
-import { IndexError, IndexNotAuthenticated } from "$lib/api/index-repository.js";
-import { tryCreateAuthenticatedClient } from "$lib/server";
+import { IndexError, IndexNotAuthenticated } from "#lib/api/index-repository.js";
+import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 
 export const actions: Actions = {
     update_self: async ({ cookies, request, fetch }) => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { ServerSimpleMod } from "$lib/api/models/mod";
+    import type { ServerSimpleMod } from "#lib/api/models/mod.ts";
 
     interface Props {
         mod: ServerSimpleMod;

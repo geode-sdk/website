@@ -1,6 +1,6 @@
 <script>
-    import Button from "$lib/components/Button.svelte";
-    import LoadingOverlay from "$lib/components/LoadingOverlay.svelte";
+    import Button from "#lib/components/Button.svelte";
+    import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
 
     let githubLoading = $state(false);
 </script>

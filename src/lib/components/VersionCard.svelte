@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { serverTimestampToAgoString, serverTimestampToDateString, abbreviateNumber, formatNumber } from "$lib";
-    import type { ServerMod } from "$lib/api/models/mod.js";
-    import type { ServerModVersion } from "$lib/api/models/mod-version.js";
+    import { serverTimestampToAgoString, serverTimestampToDateString, abbreviateNumber, formatNumber } from "#lib";
+    import type { ServerMod } from "#lib/api/models/mod.js";
+    import type { ServerModVersion } from "#lib/api/models/mod-version.js";
     import Column from "./Column.svelte";
     import Icon from "./Icon.svelte";
     import Label from "./Label.svelte";

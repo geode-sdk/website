@@ -4,15 +4,15 @@ import {
     type Paginated,
     type GetModVersionsParams,
     SetTokensResult,
-} from "$lib/api/index-repository.js";
-import { getCachedTags } from "$lib/server/cache.js";
-import { toIntSafe } from "$lib/api/helpers.js";
-import type { ServerTag } from "$lib/api/models/base.js";
-import type { ModStatus, ServerModVersion, ServerModVersionThreadComment } from "$lib/api/models/mod-version.js";
+} from "#lib/api/index-repository.js";
+import { getCachedTags } from "#lib/server/cache.js";
+import { toIntSafe } from "#lib/api/helpers.js";
+import type { ServerTag } from "#lib/api/models/base.js";
+import type { ModStatus, ServerModVersion, ServerModVersionThreadComment } from "#lib/api/models/mod-version.js";
 import type { Actions, PageServerLoad } from "./$types.js";
 import { error, fail } from "@sveltejs/kit";
-import type { ServerMod, ServerModDeprecation } from "$lib/api/models/mod";
-import { tryCreateAuthenticatedClient } from "$lib/server";
+import type { ServerMod, ServerModDeprecation } from "#lib/api/models/mod.ts";
+import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 
 export const actions: Actions = {
     update_mod_version: async ({ cookies, request, params, fetch }) => {
@@ -188,7 +188,11 @@ export const actions: Actions = {
                 await client.uploadCommentAttachments(id, version, created.id, files);
             } catch (e) {
                 const msg = e instanceof IndexError ? e.message : "unknown error";
-                return { action: "comment", success: true, attachmentError: `Comment posted, but attachments failed: ${msg}` };
+                return {
+                    action: "comment",
+                    success: true,
+                    attachmentError: `Comment posted, but attachments failed: ${msg}`,
+                };
             }
         }
 
@@ -391,9 +395,7 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
             return a.id - b.id;
         });
     } catch (e) {
-        return error(404, {
-            message: "Mod not found.",
-        });
+        return error(404, "Mod not found.");
     }
 
     let deprecation: ServerModDeprecation[] | undefined = undefined;
@@ -421,9 +423,7 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
     }
 
     if (!version) {
-        return error(404, {
-            message: "Version not found.",
-        });
+        return error(404, "Version not found.");
     }
 
     // override pending-only mods to be pending by default to show at least a version
@@ -451,5 +451,16 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
         tags = await getCachedTags(client);
     } catch (e) {}
 
-    return { mod, deprecation, version, versions, tags, version_params, thread, comments, comment_page, comment_per_page };
+    return {
+        mod,
+        deprecation,
+        version,
+        versions,
+        tags,
+        version_params,
+        thread,
+        comments,
+        comment_page,
+        comment_per_page,
+    };
 };

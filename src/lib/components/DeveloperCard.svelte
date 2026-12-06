@@ -1,7 +1,7 @@
 <script lang="ts">
-    import type { ServerDeveloper } from "$lib/api/models/base";
-    import Link from "$lib/components/Link.svelte";
-    import DevRoleChip from "$lib/components/DevRoleChip.svelte";
+    import type { ServerDeveloper } from "#lib/api/models/base.ts";
+    import Link from "#lib/components/Link.svelte";
+    import DevRoleChip from "#lib/components/DevRoleChip.svelte";
 
     interface Props {
         developer: ServerDeveloper;

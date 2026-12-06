@@ -11,6 +11,7 @@ declare global {
 
     interface Window {
         __VM: Array<(admanager: any, scope: any) => void>;
+        dataLayer: unknown[];
     }
 
     type Gap = "0" | "tiny" | "small" | "normal" | "large" | "immense";

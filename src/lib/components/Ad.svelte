@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { adsOptedOut } from "$lib/privacy";
-    import { getUserContext } from "$lib/context/user";
+    import { adsOptedOut } from "#lib/privacy.ts";
+    import { getUserContext } from "#lib/context/user.ts";
 
     interface Props {
         placementName: string;
@@ -22,9 +22,7 @@
 
         const handleAdd = function (admanager: any, scope: any) {
             if (placementName.includes(",")) {
-                const [desktopPlacement, mobilePlacement] = placementName
-                    .split(",")
-                    .map((p) => p.trim());
+                const [desktopPlacement, mobilePlacement] = placementName.split(",").map((p) => p.trim());
                 placement = scope.Config.buildPlacement((configBuilder: any) => {
                     configBuilder.add(desktopPlacement);
                     configBuilder.addDefaultOrUnique(mobilePlacement).setBreakPoint("mobile");
@@ -37,9 +35,7 @@
                     "mobile_horizontal_sticky",
                     "video_slider",
                 ].includes(placementName);
-                placement = scope.Config.get(placementName, alias).display(
-                    isStickyOrVideoSlider ? { body: true } : el
-                );
+                placement = scope.Config.get(placementName, alias).display(isStickyOrVideoSlider ? { body: true } : el);
             }
 
             if (placementName.includes("desktop_takeover") && el) {

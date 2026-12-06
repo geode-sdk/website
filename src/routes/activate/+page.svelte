@@ -1,9 +1,9 @@
 <script lang="ts">
-    import Soggy from "$lib/assets/soggy.png";
-    import Sogged from "$lib/assets/sogged.png";
-    import Sapphire from "$lib/assets/sapphire.png";
+    import Soggy from "#lib/assets/soggy.png";
+    import Sogged from "#lib/assets/sogged.png";
+    import Sapphire from "#lib/assets/sapphire.png";
 
-    import Gap from "$lib/components/Gap.svelte";
+    import Gap from "#lib/components/Gap.svelte";
 </script>
 
 <svelte:head>

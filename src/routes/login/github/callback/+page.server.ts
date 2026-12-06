@@ -1,7 +1,7 @@
 import type { PageServerLoad } from "./$types";
-import { IndexClient } from "$lib/api/index-repository";
+import { IndexClient } from "#lib/api/index-repository.ts";
 import { redirect } from "@sveltejs/kit";
-import { setCookieTokens } from "$lib/api/tokens";
+import { setCookieTokens } from "#lib/api/tokens.ts";
 
 export const load: PageServerLoad = async ({ url, cookies }) => {
     const client = new IndexClient({ fetch });

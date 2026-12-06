@@ -3,22 +3,22 @@
     import { page } from "$app/state";
     import type { PageData } from "./$types.js";
 
-    import ModCard from "$lib/components/ModCard.svelte";
-    import Gap from "$lib/components/Gap.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import SelectButton from "$lib/components/SelectButton.svelte";
-    import Row from "$lib/components/Row.svelte";
-    import Select from "$lib/components/Select.svelte";
-    import Search from "$lib/components/Search.svelte";
-    import SelectOption from "$lib/components/SelectOption.svelte";
-    import Waves from "$lib/components/Waves.svelte";
-    import Image from "$lib/components/Image.svelte";
-    import InfoBox from "$lib/components/InfoBox.svelte";
-    import FilterMenu from "$lib/components/FilterMenu.svelte";
-    import Pagination from "$lib/components/Pagination.svelte";
-    import LoadingOverlay from "$lib/components/LoadingOverlay.svelte";
-    import type { ServerDeveloper } from "$lib/api/models/base";
-    import NewGDUpdateAlert from "$lib/components/NewGDUpdateAlert.svelte";
+    import ModCard from "#lib/components/ModCard.svelte";
+    import Gap from "#lib/components/Gap.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import SelectButton from "#lib/components/SelectButton.svelte";
+    import Row from "#lib/components/Row.svelte";
+    import Select from "#lib/components/Select.svelte";
+    import Search from "#lib/components/Search.svelte";
+    import SelectOption from "#lib/components/SelectOption.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import Image from "#lib/components/Image.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import FilterMenu from "#lib/components/FilterMenu.svelte";
+    import Pagination from "#lib/components/Pagination.svelte";
+    import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
+    import type { ServerDeveloper } from "#lib/api/models/base.ts";
+    import NewGDUpdateAlert from "#lib/components/NewGDUpdateAlert.svelte";
 
     interface Props {
         data: PageData;
@@ -122,13 +122,9 @@
         if (geode) {
             params.set("geode", geode);
         }
-        params.set("sort", sort);
 
-        await goto(`/mods?${params}`, {
-            noScroll: true,
-            keepFocus: true,
-            replaceState: true,
-        });
+        params.set("sort", sort);
+        await goto(`/mods?${params}`, { reset: false, replace: true });
         searching = false;
         if (scroll) scrollToSearchBar();
     };
@@ -146,13 +142,10 @@
             page = max_page;
         }
 
-        const params = new URLSearchParams(url_params);
-        params.set("page", page.toString());
+        const params = new URLSearchParams(url_params.toString());
 
-        await goto(`/mods?${params}`, {
-            noScroll: true,
-            replaceState: true,
-        });
+        params.set("page", page.toString());
+        await goto(`/mods?${params}`, { reset: false, replace: true });
         searching = false;
         scrollToSearchBar();
     };
@@ -169,6 +162,8 @@
     // might be hacky, we only want the search bar to change if the user explicitly does so within navigation
     // gotos should only happen when we are searching, in which case the search bar shouldn't be overwritten with updated params
     afterNavigate((navigation) => {
+        if (navigation.shallow && navigation.type === "goto") return;
+
         if (navigation.type != "goto") {
             query = data.params.query ?? "";
         }
@@ -202,7 +197,8 @@
 
     <Column align="stretch" gap="small">
         <nav class="search">
-            <Search placeholder="Search mods..." bind:query search={updateQuery} bind:ref={searchBar}></Search>
+            <Search placeholder="Search mods..." bind:query search={updateQuery} bind:ref={searchBar} />
+
             <div class="search-filters">
                 <Select
                     title="Sort by"
@@ -228,8 +224,11 @@
                         title="Recently Updated"
                         value="recently_updated"
                         isDefault={sort === "recently_updated"} />
+
                     <SelectOption icon="time" title="Oldest" value="oldest" isDefault={sort === "oldest"} />
+
                     <SelectOption icon="sort-abc" title="Name (A-Z)" value="name" isDefault={sort === "name"} />
+
                     <SelectOption
                         icon="sort-cba"
                         title="Name (Z-A)"
@@ -310,6 +309,7 @@
                     <div class="mod-listing {view}">
                         {#each data.mods.data as mod (mod.id)}
                             {@const mod_version = mod.versions[0]}
+
                             <ModCard {mod} version={mod_version} style={view === "dual-list" ? "list" : view} />
                         {/each}
                     </div>

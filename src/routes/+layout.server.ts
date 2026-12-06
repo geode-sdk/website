@@ -1,7 +1,7 @@
 import type { LayoutServerLoad } from "./$types";
-import { tryCreateAuthenticatedClient } from "$lib/server";
-import { IndexNotAuthenticated, SetTokensResult } from "$lib/api/index-repository";
-import { removeCookieTokens, setCookieTokens } from "$lib/api/tokens";
+import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
+import { IndexNotAuthenticated, SetTokensResult } from "#lib/api/index-repository.ts";
+import { removeCookieTokens, setCookieTokens } from "#lib/api/tokens.ts";
 
 export const load: LayoutServerLoad = async ({ cookies, fetch }) => {
     const client = await tryCreateAuthenticatedClient(cookies, fetch);

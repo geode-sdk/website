@@ -3,7 +3,7 @@
 
     import { getContext, onDestroy, onMount } from "svelte";
     import type { TabsContext } from "./Tabs.svelte";
-    import type { KnownIcon } from "$lib";
+    import type { KnownIcon } from "#lib";
 
     interface Props {
         name: string;

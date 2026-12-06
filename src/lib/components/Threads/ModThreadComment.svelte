@@ -1,9 +1,11 @@
 <script lang="ts">
-    import { enhance } from "$app/forms";
-    import type { SubmitFunction } from "@sveltejs/kit";
-    import { serverTimestampToAgoString } from "$lib";
-    import { type ServerModVersionThreadComment, type ServerModVersionThreadLock } from "$lib/api/models/mod-version";
-    import { getUserContext } from "$lib/context/user";
+    import { enhance, type SubmitFunction } from "$app/forms";
+    import { serverTimestampToAgoString } from "#lib";
+    import {
+        type ServerModVersionThreadComment,
+        type ServerModVersionThreadLock,
+    } from "#lib/api/models/mod-version.ts";
+    import { getUserContext } from "#lib/context/user.ts";
     import DevRoleChip from "../DevRoleChip.svelte";
     import Link from "../Link.svelte";
     import Button from "../Button.svelte";
@@ -20,7 +22,7 @@
 
     let { comment, version, lock }: Props = $props();
 
-    const displayedComment = $derived(() => comment.comment.replaceAll('\n', '<br>'));
+    const displayedComment = $derived(() => comment.comment.replaceAll("\n", "<br>"));
 
     const currentUser = $derived(getUserContext());
     const isAdmin = $derived(currentUser?.admin === true);
@@ -33,7 +35,10 @@
     let error: string | null = $state(null);
     let submitting = $state(false);
 
-    function submitHandler(failMessage: string, opts?: { onSuccess?: () => void; onFailure?: () => void }): SubmitFunction {
+    function submitHandler(
+        failMessage: string,
+        opts?: { onSuccess?: () => void; onFailure?: () => void },
+    ): SubmitFunction {
         return () => {
             submitting = true;
             return async ({ result, update }) => {
@@ -58,7 +63,8 @@
             class="rounded"
             width="50"
             height="50"
-            alt={`developer ${comment.author.display_name}`} />
+            alt={`developer ${comment.author.display_name}`}></enhanced:img>
+
         <div class="flex w-full flex-col gap-2">
             <div class="flex items-center gap-2">
                 <span class="text-accent-300">
@@ -137,22 +143,28 @@
                                             <input type="hidden" name="attachment_id" value={att.id} />
                                             <button
                                                 type="submit"
-                                                class="text-sm text-red-300 cursor-pointer"
+                                                class="cursor-pointer text-sm text-red-300"
                                                 disabled={submitting}
-                                                title="Confirm delete">Yes</button>
+                                                title="Confirm delete">
+                                                Yes
+                                            </button>
                                             <button
                                                 type="button"
-                                                class="text-text-400 text-sm cursor-pointer"
+                                                class="text-text-400 cursor-pointer text-sm"
                                                 title="Cancel delete"
-                                                onclick={() => (confirmingDeleteAttachmentId = null)}>No</button>
+                                                onclick={() => (confirmingDeleteAttachmentId = null)}>
+                                                No
+                                            </button>
                                         </form>
                                     {:else}
                                         <button
                                             type="button"
-                                            class="bg-background-950 cursor-pointer absolute top-1 right-1 rounded px-2 text-red-300"
+                                            class="bg-background-950 absolute top-1 right-1 cursor-pointer rounded px-2 text-red-300"
                                             aria-label="remove attachment"
                                             title="Remove attachment"
-                                            onclick={() => (confirmingDeleteAttachmentId = att.id)}>✕</button>
+                                            onclick={() => (confirmingDeleteAttachmentId = att.id)}>
+                                            ✕
+                                        </button>
                                     {/if}
                                 {/if}
                             </div>

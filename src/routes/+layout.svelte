@@ -1,19 +1,19 @@
 <script lang="ts">
     import "../app.css";
     import type { Snippet } from "svelte";
-    import Button from "$lib/components/Button.svelte";
-    import Column from "$lib/components/Column.svelte";
-    import Row from "$lib/components/Row.svelte";
-    import Link from "$lib/components/Link.svelte";
-    import Dot from "$lib/components/Dot.svelte";
-    import Waves from "$lib/components/Waves.svelte";
-    import Icon from "$lib/components/Icon.svelte";
-    import ProsperNewSession from "$lib/components/ProsperNewSession.svelte";
-    import { adsOptedOut, privacyOptedOut, setPrivacyOptOut, trackingOptedOut } from "$lib/privacy";
+    import Button from "#lib/components/Button.svelte";
+    import Column from "#lib/components/Column.svelte";
+    import Row from "#lib/components/Row.svelte";
+    import Link from "#lib/components/Link.svelte";
+    import Dot from "#lib/components/Dot.svelte";
+    import Waves from "#lib/components/Waves.svelte";
+    import Icon from "#lib/components/Icon.svelte";
+    import ProsperNewSession from "#lib/components/ProsperNewSession.svelte";
+    import { adsOptedOut, privacyOptedOut, setPrivacyOptOut, trackingOptedOut } from "#lib/privacy.ts";
     import { onMount } from "svelte";
     import type { LayoutData } from "./$types";
-    import { setUserContext } from "$lib/context/user";
-    import { env as publicEnv } from "$env/dynamic/public";
+    import { setUserContext } from "#lib/context/user.ts";
+    import { PUBLIC_GTAG_ID } from "$app/env/public";
 
     interface Props {
         data: LayoutData;
@@ -24,7 +24,7 @@
     let { data, children, nav }: Props = $props();
 
     setUserContext(() => data.loggedInUser);
-    const GID = publicEnv.PUBLIC_GTAG_ID ?? "";
+    const GID = PUBLIC_GTAG_ID ?? "";
 
     let privacyOff: boolean | undefined = $state();
 
@@ -50,14 +50,16 @@
     if (GID !== "" && !trackingOptedOut()) {
         onMount(() => {
             // <!-- Google tag (gtag.js) -->
-            const script = document.createElement('script');
+            const script = document.createElement("script");
             script.async = true;
             script.src = `https://www.googletagmanager.com/gtag/js?id=${GID}`;
             document.head.appendChild(script);
             window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', GID);
+            function gtag(..._args: unknown[]) {
+                window.dataLayer.push(arguments);
+            }
+            gtag("js", new Date());
+            gtag("config", GID);
         });
     }
 </script>
@@ -125,7 +127,7 @@
 
 <style lang="css">
     .bg {
-        background-image: url("$lib/assets/bgart-blur.png");
+        background-image: url("../lib/assets/bgart-blur.png");
         background-size: contain;
         background-repeat: repeat-y;
 
@@ -143,7 +145,7 @@
         top: 0;
         bottom: 0;
 
-        background-image: url("$lib/assets/sideart.png");
+        background-image: url("../lib/assets/sideart.png");
         background-size: contain;
         background-repeat: repeat-y;
 

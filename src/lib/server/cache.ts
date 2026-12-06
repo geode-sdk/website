@@ -1,6 +1,6 @@
-import { type IndexClient } from "$lib/api/index-repository.js";
-import { redis } from "$lib/server/redis.js";
-import type { ServerTag } from "$lib/api/models/base.js";
+import type { IndexClient } from "#lib/api/index-repository.js";
+import { redis } from "#lib/server/redis.js";
+import type { ServerTag } from "#lib/api/models/base.js";
 
 export async function getCachedTags(client: IndexClient): Promise<ServerTag[]> {
     const cache_key = `listing_tags:2`;

@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type { ServerMod } from "$lib/api/models/mod.js";
-    import type { ServerModVersion } from "$lib/api/models/mod-version.js";
+    import type { ServerMod } from "#lib/api/models/mod.js";
+    import type { ServerModVersion } from "#lib/api/models/mod-version.js";
     import Link from "./Link.svelte";
     import Icon from "./Icon.svelte";
-    import { serverTimestampToAgoString, abbreviateNumber, serverTimestampToDateString, formatNumber } from "$lib";
+    import { serverTimestampToAgoString, abbreviateNumber, serverTimestampToDateString, formatNumber } from "#lib";
 
     import Label from "./Label.svelte";
     import ModLogo from "./ModLogo.svelte";

@@ -1,6 +1,6 @@
 <script lang="ts">
     import Image from "./Image.svelte";
-    import modOutlines from "$lib/assets/mod-outlines.svg?raw";
+    import modOutlines from "#lib/assets/mod-outlines.svg?raw";
 </script>
 
 <div>
