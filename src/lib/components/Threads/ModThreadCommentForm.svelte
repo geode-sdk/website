@@ -28,13 +28,13 @@
     let submitting = $state(false);
 </script>
 
-<div class="w-full">
+<div class="composer | stack">
     <form
         id="mod-thread-new-comment-form"
         method="POST"
         action="?/comment"
         enctype="multipart/form-data"
-        class="flex flex-col"
+        class="stack"
         use:enhance={() => {
             submitting = true;
             return async ({ update }) => {
@@ -43,18 +43,16 @@
             };
         }}>
         <input type="hidden" name="version" value={version} />
-        <div class="max-h-60">
+        <div class="input">
             <Textarea
                 onkeydown={textareaOnKeyDown}
                 name="comment"
                 id="mod-thread-comment"
-                placeholder="Enter your new comment here"
-                class="h-full max-h-60 min-h-30 rounded-b-none border-b-0" />
+                placeholder="Enter your new comment here" />
         </div>
-        <div
-            class="border-background-800 flex flex-wrap items-center justify-between gap-2 rounded rounded-t-none border-2 border-t-0 p-2">
+        <div class="toolbar | cluster">
             <small>Press Enter to post. Press Shift + Enter to go on a new line.</small>
-            <div class="flex gap-2">
+            <div class="cluster">
                 <FileInput id="mod-thread-comment-files" name="files" accept="image/*" multiple size="small" />
                 <Button type="submit" size="small" design="primary-filled" disabled={submitting}>
                     <Icon icon="update" />
@@ -64,13 +62,41 @@
         </div>
     </form>
     {#if actionData()?.action === "comment" && actionData()?.error}
-        <div class="mt-2">
-            <InfoBox type="error">{actionData()?.error}</InfoBox>
-        </div>
+        <InfoBox type="error">{actionData()?.error}</InfoBox>
     {/if}
     {#if actionData()?.action === "comment" && actionData()?.attachmentError}
-        <div class="mt-2">
-            <InfoBox type="warning">{actionData()?.attachmentError}</InfoBox>
-        </div>
+        <InfoBox type="warning">{actionData()?.attachmentError}</InfoBox>
     {/if}
 </div>
+
+<style>
+    .composer {
+        width: 100%;
+    }
+
+    form {
+        --stack-gap: 0;
+    }
+
+    .input {
+        max-height: 15rem;
+
+        & :global(textarea) {
+            height: 100%;
+            min-height: 7.5rem;
+            max-height: 15rem;
+            border-bottom-width: 0;
+            border-end-start-radius: 0;
+            border-end-end-radius: 0;
+        }
+    }
+
+    .toolbar {
+        --cluster-justify: space-between;
+        padding: 0.5rem;
+        border: 2px solid var(--background-800);
+        border-top-width: 0;
+        border-end-start-radius: var(--radius-small);
+        border-end-end-radius: var(--radius-small);
+    }
+</style>

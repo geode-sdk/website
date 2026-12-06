@@ -1,9 +1,11 @@
+@layer reset, base;
+
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Quicksand:wght@300..700&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&display=swap");
-@import "tailwindcss";
+@import "./reset.css" layer(reset);
+@import "./layout.css";
 
 :root {
     /* sizes */
-
     --gap-0: 0rem;
     --gap-tiny: 0.3rem;
     --gap-small: 0.5rem;
@@ -11,23 +13,37 @@
     --gap-large: 3rem;
     --gap-immense: 10rem;
 
-    --font-size-small: 0.8rem;
+    /* default gap for .stack and .cluster */
+    --layout-gap: var(--gap-small);
+
+    /* horizontal page padding, so content never touches the screen edge */
+    --gutter: 1rem;
+
+    --font-size-small: 0.875rem;
     --font-size-normal: 1rem;
+    --font-size-large: 1.25rem;
     --font-size-heading: 2rem;
     --font-size-long-title: 3rem;
     --font-size-title: 6rem;
 
     --transition-duration: 150ms;
+    --transition-easing: ease;
+
+    /* border radii */
+    --radius-small: 0.25rem;
+    --radius-normal: 0.5rem;
+    --radius-full: 9999px;
+
+    /* shadows */
+    --shadow-normal: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 
     /* fonts */
-
     --font-heading: "Quicksand", sans-serif;
     --font-body: "Poppins", sans-serif;
     --font-monospace: "Source Code Pro", monospace;
 
     /* colors */
     /* https://www.realtimecolors.com/?colors=ededed-262626-ed8a7d-ac5391-f4d490&fonts=Varela%20Round-Poppins */
-
     --text-50: #f2f2f2;
     --text-100: #e6e6e6;
     --text-200: #cccccc;
@@ -99,123 +115,117 @@
     --accent-alt-800: #174f1d;
     --accent-alt-900: #0b280f;
     --accent-alt-950: #061407;
-}
 
-@theme {
-    --font-heading: "Quicksand", sans-serif;
-
-    --color-text-50: var(--text-50);
-    --color-text-100: var(--text-100);
-    --color-text-200: var(--text-200);
-    --color-text-300: var(--text-300);
-    --color-text-400: var(--text-400);
-    --color-text-500: var(--text-500);
-    --color-text-600: var(--text-600);
-    --color-text-700: var(--text-700);
-    --color-text-800: var(--text-800);
-    --color-text-900: var(--text-900);
-    --color-text-950: var(--text-950);
-
-    --color-background-50: var(--background-50);
-    --color-background-100: var(--background-100);
-    --color-background-200: var(--background-200);
-    --color-background-300: var(--background-300);
-    --color-background-400: var(--background-400);
-    --color-background-500: var(--background-500);
-    --color-background-600: var(--background-600);
-    --color-background-700: var(--background-700);
-    --color-background-800: var(--background-800);
-    --color-background-900: var(--background-900);
-    --color-background-950: var(--background-950);
-
-    --color-primary-50: var(--primary-50);
-    --color-primary-100: var(--primary-100);
-    --color-primary-200: var(--primary-200);
-    --color-primary-300: var(--primary-300);
-    --color-primary-400: var(--primary-400);
-    --color-primary-500: var(--primary-500);
-    --color-primary-600: var(--primary-600);
-    --color-primary-700: var(--primary-700);
-    --color-primary-800: var(--primary-800);
-    --color-primary-900: var(--primary-900);
-    --color-primary-950: var(--primary-950);
-
-    --color-secondary-50: var(--secondary-50);
-    --color-secondary-100: var(--secondary-100);
-    --color-secondary-200: var(--secondary-200);
-    --color-secondary-300: var(--secondary-300);
-    --color-secondary-400: var(--secondary-400);
-    --color-secondary-500: var(--secondary-500);
-    --color-secondary-600: var(--secondary-600);
-    --color-secondary-700: var(--secondary-700);
-    --color-secondary-800: var(--secondary-800);
-    --color-secondary-900: var(--secondary-900);
-    --color-secondary-950: var(--secondary-950);
-
-    --color-accent-50: var(--accent-50);
-    --color-accent-100: var(--accent-100);
-    --color-accent-200: var(--accent-200);
-    --color-accent-300: var(--accent-300);
-    --color-accent-400: var(--accent-400);
-    --color-accent-500: var(--accent-500);
-    --color-accent-600: var(--accent-600);
-    --color-accent-700: var(--accent-700);
-    --color-accent-800: var(--accent-800);
-    --color-accent-900: var(--accent-900);
-    --color-accent-950: var(--accent-950);
-
-    --color-accent-alt-50: var(--accent-alt-50);
-    --color-accent-alt-100: var(--accent-alt-100);
-    --color-accent-alt-200: var(--accent-alt-200);
-    --color-accent-alt-300: var(--accent-alt-300);
-    --color-accent-alt-400: var(--accent-alt-400);
-    --color-accent-alt-500: var(--accent-alt-500);
-    --color-accent-alt-600: var(--accent-alt-600);
-    --color-accent-alt-700: var(--accent-alt-700);
-    --color-accent-alt-800: var(--accent-alt-800);
-    --color-accent-alt-900: var(--accent-alt-900);
-    --color-accent-alt-950: var(--accent-alt-950);
+    --danger-50: oklch(97.1% 0.013 17.38);
+    --danger-300: oklch(80.8% 0.114 19.571);
+    --danger-950: oklch(25.8% 0.092 26.042);
 }
 
 @layer base {
     h1 {
-        @apply mb-1 text-4xl font-bold;
+        font-family: var(--font-heading);
+        margin-bottom: 0.25rem;
+        font-size: 2.25rem;
+        line-height: calc(2.5 / 2.25);
+        font-weight: 700;
     }
     h2 {
-        @apply mb-1 text-3xl font-semibold;
+        margin-bottom: 0.25rem;
+        font-size: 1.875rem;
+        line-height: calc(2.25 / 1.875);
+        font-weight: 600;
     }
     h3 {
-        @apply mb-1 text-2xl font-semibold;
+        margin-bottom: 0.25rem;
+        font-size: 1.5rem;
+        line-height: calc(2 / 1.5);
+        font-weight: 600;
     }
 
-    .hljs {
-        @apply text-sm;
+    code,
+    kbd,
+    samp,
+    pre {
+        font-family: var(--font-monospace);
     }
+
+    select {
+        padding: 0.25rem;
+        color: var(--text-50);
+        background-color: var(--background-800);
+        border: 1px solid var(--background-400);
+        border-radius: var(--radius-small);
+        color-scheme: dark;
+        cursor: pointer;
+    }
+
+    .hljs,
     code {
-        @apply text-sm;
+        font-size: var(--font-size-small);
+        line-height: calc(1.25 / 0.875);
     }
 
     .markdown {
         & blockquote {
-            @apply border-l-primary-200 my-2 border-l-4 px-8;
+            margin-block: 0.5rem;
+            padding-inline: 2rem;
+            border-left: 4px solid var(--primary-200);
         }
-        & li {
-            @apply ml-5 list-disc;
+        & :is(ul, ol) {
+            margin-block: 0;
+            padding-inline-start: 1.25rem;
+        }
+        & ul > li {
+            list-style-type: disc;
+        }
+        & ol > li {
+            list-style-type: decimal;
         }
         & :is(h1, h2, h3, h4, h5, h6) {
-            @apply mb-4;
+            margin-bottom: 1rem;
 
             &:not(:first-child) {
-                @apply mt-4;
+                margin-top: 1rem;
             }
         }
     }
 }
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
+/* utilities */
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* horizontal page padding */
+.gutter {
+    padding-inline: var(--gutter);
+}
+
+/* single line, cut off with an ellipsis */
+.truncate {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* blocks shared across pages */
+
+.page-title {
+    margin-top: 7.5rem;
+    margin-bottom: 3.75rem;
+    font-size: var(--font-size-long-title);
+    line-height: 1;
+    font-weight: 700;
+    text-align: center;
 }
 
 html {
@@ -251,38 +261,6 @@ p {
     color: var(--text-color);
     margin: 0;
     max-width: min(50ch, 90vw);
-    & :global(em) {
-        font-style: normal;
-        color: var(--primary-300);
-    }
-    & :global(em) > :global(em) {
-        color: var(--secondary-300);
-    }
-}
-p.black {
-    color: var(--text-950);
-    & :global(em) {
-        font-weight: 700;
-        color: var(--text-950);
-    }
-}
-p.subtitle {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    max-width: min(75ch, 90vw);
-
-    font-size: var(--font-size-subtitle);
-    font-weight: 600;
-
-    color: var(--text-50);
-    text-shadow: 0px 0px 0.75rem var(--primary-800);
-
-    & :global(em) {
-        font-weight: 700;
-        color: var(--accent-alt-300);
-    }
 }
 
 .markdown {
@@ -319,7 +297,7 @@ code:not(pre > code) {
     display: inline-block;
     background-color: var(--background-950);
     color: var(--text-300);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-small);
     padding: 0.25rem;
     padding-top: 0rem;
     padding-bottom: 0rem;
@@ -334,7 +312,7 @@ code:not(pre > code) {
 pre {
     background-color: var(--background-950);
     padding: 1px;
-    border-radius: calc(0.5rem + 1px);
+    border-radius: calc(var(--radius-normal) + 1px);
     box-shadow: 0px 0px 7rem color-mix(in srgb, var(--primary-500) 10%, transparent);
 
     & > code {
@@ -344,7 +322,7 @@ pre {
         background-color: var(--background-950);
         border: 1px color-mix(in srgb, var(--background-300) 50%, transparent) solid;
         padding: 1rem;
-        border-radius: 0.5rem;
+        border-radius: var(--radius-normal);
         tab-size: 4;
     }
 }
@@ -352,41 +330,7 @@ pre {
 .card {
     background-color: var(--background-950);
     padding: 0.5rem;
-    border-radius: 0.5rem;
-}
-
-.unstyle-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.flow {
-    --flow-size: 0.5em;
-}
-
-.flow > * + * {
-    margin-block-start: var(--flow-size);
-}
-
-.with-sidebar {
-    --sidebar-flex-basis: 10rem;
-
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 1rem;
-}
-
-.sidebar {
-    flex-basis: var(--sidebar-flex-basis);
-    flex-grow: 1;
-}
-
-.not-sidebar {
-    flex-basis: 0;
-    flex-grow: 999;
-    /* min-inline-size: 70%; */
+    border-radius: var(--radius-normal);
 }
 
 .form-control {

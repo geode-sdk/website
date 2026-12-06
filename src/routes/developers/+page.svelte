@@ -81,7 +81,7 @@
             label="developers"
             labelOne="developer"
             select={(page) => gotoPage(page)} />
-        <ul class="developer-list">
+        <ul role="list" class="developer-list">
             {#if searching}
                 <div class="loading">
                     <LoadingCircle />
@@ -112,7 +112,6 @@
     h1 {
         margin-bottom: 1rem;
         text-align: center;
-        font-family: var(--font-heading);
         font-weight: 600;
         color: var(--text-50);
         font-size: var(--font-size-long-title);
@@ -126,12 +125,6 @@
         background-color: var(--background-950);
         padding: 0.5rem;
         border-radius: 0.5rem;
-    }
-
-    .developer-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
     }
 
     .developer-list > * + * {

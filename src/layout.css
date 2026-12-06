@@ -1,0 +1,113 @@
+@property --box-padding {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --center-max {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --center-gutter {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --stack-gap {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --stack-align {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --cluster-gap {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --cluster-align {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --cluster-justify {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --sidebar-gap {
+    syntax: "*";
+    inherits: false;
+}
+
+@property --with-icon-gap {
+    syntax: "*";
+    inherits: false;
+}
+
+/* padding around content */
+.box {
+    padding: var(--box-padding, var(--gap-normal));
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+}
+
+/* content-box, so the gutter doesn't eat into the max width */
+.center {
+    box-sizing: content-box;
+    max-inline-size: var(--center-max, 70ch);
+    margin-inline: auto;
+    padding-inline: var(--center-gutter, 0);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: var(--stack-align, stretch);
+    gap: var(--stack-gap, var(--layout-gap));
+}
+
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: var(--cluster-align, center);
+    justify-content: var(--cluster-justify, flex-start);
+    gap: var(--cluster-gap, var(--layout-gap));
+}
+
+.with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--with-icon-gap, 0.5em);
+}
+
+.flow {
+    --flow-size: 0.5em;
+}
+
+.flow > * + * {
+    margin-block-start: var(--flow-size);
+}
+
+.with-sidebar {
+    --sidebar-flex-basis: 10rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--sidebar-gap, var(--gap-normal));
+}
+
+.sidebar {
+    flex-basis: var(--sidebar-flex-basis);
+    flex-grow: 1;
+}
+
+.not-sidebar {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: var(--sidebar-content-min, auto);
+}

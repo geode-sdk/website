@@ -3,7 +3,6 @@
     import Markdown from "svelte-exmarkdown";
     import Card from "../Card.svelte";
     import { getNewGDUpdateWasReleased } from "#lib";
-    import cx from "#lib/cx.ts";
 
     interface Props {
         question: FaqQuestion;
@@ -16,14 +15,34 @@
     const md = $derived(question.answer.replace(/{RECENT_GD_UPDATE_VERSION}/g, newGDUpdate?.newGDVersion ?? "(N/A)"));
 </script>
 
-<div id={question.id} class="group">
-    <Card
-        semitransparent
-        class={cx("group-[.highlight-scrolled]:bg-secondary-700/80 transition", alert && "bg-primary-900/60")}>
-        <h3 class="text-accent-300 text-2xl">{question.question}</h3>
-        <div
-            class="markdown border-l-background-700 group-[.highlight-scrolled]:border-l-primary-300 border-l-4 border-solid pl-2">
+<div id={question.id} class="question" data-alert={alert || undefined}>
+    <Card semitransparent>
+        <h3>{question.question}</h3>
+        <div class="answer | markdown">
             <Markdown {md} />
         </div>
     </Card>
 </div>
+
+<style>
+    .question[data-alert] {
+        --card-background: color-mix(in oklab, var(--primary-900) 60%, transparent);
+    }
+
+    .question:global(.highlight-scrolled) {
+        --card-background: color-mix(in oklab, var(--secondary-700) 80%, transparent);
+    }
+
+    h3 {
+        color: var(--accent-300);
+    }
+
+    .answer {
+        padding-left: var(--gap-small);
+        border-left: 4px solid var(--background-700);
+    }
+
+    .question:global(.highlight-scrolled) .answer {
+        border-left-color: var(--primary-300);
+    }
+</style>

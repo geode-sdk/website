@@ -10,7 +10,6 @@
     import type { Snippet } from "svelte";
     import { onDestroy, setContext } from "svelte";
     import { writable, type Writable } from "svelte/store";
-    import cx from "#lib/cx.ts";
     import Icon from "./Icon.svelte";
     import Button from "./Button.svelte";
     interface Props {
@@ -28,8 +27,8 @@
     onDestroy(() => unsuscribe());
 </script>
 
-<div class="flex flex-col gap-3">
-    <div class="flex flex-wrap gap-2">
+<div class="tabs | stack">
+    <div class="tab-list | cluster">
         {#each $tabs as tab}
             <Button
                 onclick={() => ($selectedTab = tab.id)}
@@ -42,3 +41,9 @@
     </div>
     <div class="pages">{@render children?.()}</div>
 </div>
+
+<style>
+    .tabs {
+        --stack-gap: var(--gap-normal);
+    }
+</style>

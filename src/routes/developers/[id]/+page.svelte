@@ -20,7 +20,9 @@
 <svelte:head>
     <title>{data.developer.display_name}'s profile | Geode</title>
     <meta name="description" content="{data.developer.display_name}'s developer profile on the Geode index" />
-    <meta name="og:image" content="https://avatars.githubusercontent.com/u/{data.developer.github_id}" />
+    {#if data.developer.github_id !== null}
+        <meta name="og:image" content="https://avatars.githubusercontent.com/u/{data.developer.github_id}" />
+    {/if}
     <meta name="og:image:width" content="100" />
     <meta name="og:image:height" content="100" />
 </svelte:head>
@@ -31,11 +33,13 @@
 <article class="flow">
     <header class="card | with-sidebar">
         <div class="sidebar | profile-pic-container">
-            <img
-                src={`https://avatars.githubusercontent.com/u/${data.developer.github_id}`}
-                alt="your profile avatar"
-                width="225"
-                height="225" />
+            {#if data.developer.github_id !== null}
+                <img
+                    src={`https://avatars.githubusercontent.com/u/${data.developer.github_id}`}
+                    alt="your profile avatar"
+                    width="225"
+                    height="225" />
+            {/if}
         </div>
         <div class="flow | not-sidebar">
             <h1>{data.developer.display_name}</h1>

@@ -374,7 +374,6 @@
 <style lang="css">
     h1 {
         margin: 0;
-        font-family: var(--font-heading);
         font-weight: 600;
         color: var(--text-50);
         font-size: var(--font-size-long-title);

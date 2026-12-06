@@ -105,7 +105,7 @@
                 <Button type="submit" disabled={submittingMod}>Upload</Button>
             </form>
             <h2>Your pending mods</h2>
-            <ul class="unstyle-list">
+            <ul role="list">
                 {#each myPendingMods as mod}
                     <li><MyPendingModCard {mod} /></li>
                 {:else}
@@ -113,7 +113,7 @@
                 {/each}
             </ul>
             <h2>Your rejected mods</h2>
-            <ul class="unstyle-list">
+            <ul role="list">
                 {#each myRejectedMods as mod}
                     <li><MyPendingModCard {mod} /></li>
                 {:else}
@@ -128,7 +128,6 @@
     h1 {
         margin-bottom: 1rem;
         text-align: center;
-        font-family: var(--font-heading);
         font-weight: 600;
         color: var(--text-50);
         font-size: var(--font-size-long-title);

@@ -4,7 +4,7 @@ export interface ServerDeveloper {
     display_name: string;
     verified: boolean;
     admin: boolean;
-    github_id: number;
+    github_id: number | null;
 }
 
 export interface ServerDeveloperProfile {
@@ -13,7 +13,7 @@ export interface ServerDeveloperProfile {
     display_name: string;
     verified: boolean;
     admin: boolean;
-    github_id: number;
+    github_id: number | null;
     has_accepted_mod: boolean;
 }
 

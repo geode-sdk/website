@@ -294,8 +294,8 @@
             </div>
             <Column align="start">
                 <p>
-                    Once you have <em>installed Geode</em>
-                    , you should see a new button in the bottom row of the main menu.
+                    Once you have <em>installed Geode</em>, you should see a new button in the bottom row of the main
+                    menu.
                     <br />
                     <br />
                     Clicking this button brings you to the Geode Menu.
@@ -314,8 +314,8 @@
             </div>
             <Column align="start">
                 <p>
-                    The first page you see is the <em>list of mods you currently have installed</em>
-                    . Use the toggles to quickly
+                    The first page you see is the <em>list of mods you currently have installed</em>. Use the toggles to
+                    quickly
                     <em>enable/disable</em>
                     any mods, or click
                     <em>View</em>
@@ -341,10 +341,8 @@
             </div>
             <Column align="start">
                 <p>
-                    The other pages - <em>Recommended</em>
-                    ,
-                    <em>Download</em>
-                    , and
+                    The other pages - <em>Recommended</em>,
+                    <em>Download</em>, and
                     <em>Trending</em>
                     are dedicated to finding new mods.
                     <br />
@@ -352,8 +350,7 @@
                     You can use the
                     <em>search button</em>
                     on the left to search for specific mods by name or by
-                    <em>tags</em>
-                    .
+                    <em>tags</em>.
                 </p>
                 <Row wrap="wrap">
                     <Button design="hollow" href="/faq#why-cant-i-find-certain-mods">
@@ -385,7 +382,6 @@
     }
     h1 {
         margin: 0;
-        font-family: var(--font-heading);
         font-weight: 600;
         color: var(--text-50);
         font-size: min(var(--font-size-title), 15vw);

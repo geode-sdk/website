@@ -28,15 +28,36 @@
 
 <Waves type="top" />
 
-<div class="px-2">
-    <h1 class="font-heading mt-30 mb-15 text-center text-5xl font-bold">Frequently Asked Questions</h1>
+<div class="gutter">
+    <h1 class="page-title">Frequently Asked Questions</h1>
 
-    <div class="flex items-start justify-center gap-2">
-        <div class="sticky top-20 hidden max-h-[65vw] overflow-y-auto md:block">
+    <div class="layout | with-sidebar">
+        <div class="nav | sidebar">
             <QuestionNav {faqs} />
         </div>
-        <div class="w-full">
+        <div class="not-sidebar">
             <QuestionList {faqs} />
         </div>
     </div>
 </div>
+
+<style>
+    .layout {
+        --sidebar-flex-basis: 20rem;
+        --sidebar-gap: var(--gap-small);
+    }
+
+    .nav {
+        position: sticky;
+        top: 5rem;
+        display: none;
+        max-height: 65vh;
+        overflow-y: auto;
+    }
+
+    @media (min-width: 768px) {
+        .nav {
+            display: block;
+        }
+    }
+</style>

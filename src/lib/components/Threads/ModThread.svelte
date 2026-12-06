@@ -34,7 +34,7 @@
     let updatingLock = $state(false);
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="thread | stack">
     {#if isAdmin}
         <form
             method="POST"
@@ -47,13 +47,10 @@
                 };
             }}>
             <input type="hidden" name="version" value={version} />
-            <div class="bg-background-800 flex w-full flex-wrap justify-between rounded p-2">
-                <div class="flex items-center gap-1">
+            <div class="lock-bar | cluster">
+                <div class="lock-status | cluster">
                     <span>Status: </span>
-                    <select
-                        class="bg-background-800 text-text-50 border-background-400 cursor-pointer rounded border p-1 [color-scheme:dark]"
-                        value={lock}
-                        name="lock">
+                    <select value={lock} name="lock">
                         <option value={"none"}>Open</option>
                         <option value={"internal"}>Internal</option>
                         <option value={"locked"}>Locked</option>
@@ -99,3 +96,20 @@
     {/if}
     <ModThreadList {comments} {version} {lock} {page} {perPage} {onChangePage} />
 </div>
+
+<style>
+    .thread {
+        --stack-gap: var(--gap-normal);
+    }
+
+    .lock-bar {
+        --cluster-justify: space-between;
+        padding: 0.5rem;
+        background-color: var(--background-800);
+        border-radius: var(--radius-small);
+    }
+
+    .lock-status {
+        --cluster-gap: var(--gap-tiny);
+    }
+</style>

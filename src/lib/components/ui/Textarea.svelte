@@ -1,20 +1,26 @@
 <script lang="ts">
-    import cx from "#lib/cx.ts";
-    import type { ClassValue } from "clsx";
     import type { HTMLTextareaAttributes } from "svelte/elements";
 
     type Props = {
-        class?: ClassValue;
         value?: string;
     } & HTMLTextareaAttributes;
 
-    const { value = "", class: classValue, ...restProps }: Props = $props();
+    const { value = "", ...restProps }: Props = $props();
 </script>
 
-<textarea
-    class={cx(
-        "border-background-800 field-sizing-content w-full overflow-auto rounded border-2 p-2 outline-0",
-        classValue,
-    )}
-    {value}
-    {...restProps}></textarea>
+<textarea {value} {...restProps}></textarea>
+
+<style>
+    textarea {
+        display: block;
+        width: 100%;
+        padding: 0.5rem;
+        overflow: auto;
+        field-sizing: content;
+        color: inherit;
+        background-color: transparent;
+        border: 2px solid var(--background-800);
+        border-radius: var(--radius-small);
+        outline: 0;
+    }
+</style>
