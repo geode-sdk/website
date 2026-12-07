@@ -1,5 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import type { Actions } from "./$types.js";
+import { generate } from "lean-qr";
+import { toSvgDataURL } from "lean-qr/extras/svg";
 import { IndexError } from "#lib/api/index-repository.js";
 import { removeCookieTokens } from "#lib/api/tokens.ts";
 import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
@@ -169,5 +171,111 @@ export const actions: Actions = {
         }
 
         return { action: "github", success: true };
+    },
+    start_totp: async ({ cookies, request, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+
+        if (!client.wasAuthSuccessful()) {
+            return fail(401, { action: "totp", message: "You are not authenticated" });
+        }
+
+        const data = await request.formData();
+        const password = data.get("password");
+        if (!password || typeof password != "string") {
+            return fail(400, { action: "totp", message: "Enter your password" });
+        }
+
+        try {
+            const { secret, url } = await client.startTotpSetup(password);
+            const qr = toSvgDataURL(generate(url), { on: "black", off: "white", pad: 0 });
+            return { action: "totp", setup: { secret, url, qr } };
+        } catch (e) {
+            if (e instanceof IndexError) {
+                return fail(400, { action: "totp", message: e.message });
+            }
+
+            throw e;
+        }
+    },
+    confirm_totp: async ({ cookies, request, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+
+        if (!client.wasAuthSuccessful()) {
+            return fail(401, { action: "totp", message: "You are not authenticated" });
+        }
+
+        const data = await request.formData();
+        const code = data.get("code");
+        // the index only hands out the secret once, so the form carries it back to show it again on failure
+        const secret = data.get("secret");
+        const url = data.get("url");
+        const setup =
+            typeof secret == "string" && typeof url == "string"
+                ? { secret, url, qr: toSvgDataURL(generate(url), { on: "black", off: "white", pad: 0 }) }
+                : undefined;
+        if (!code || typeof code != "string") {
+            return fail(400, { action: "totp", setup, message: "Enter the code from your authenticator app" });
+        }
+
+        try {
+            const recovery_codes = await client.confirmTotpSetup(code.trim());
+            return { action: "recovery_codes", recovery_codes };
+        } catch (e) {
+            if (e instanceof IndexError) {
+                return fail(400, { action: "totp", setup, message: e.message });
+            }
+
+            throw e;
+        }
+    },
+    regenerate_recovery_codes: async ({ cookies, request, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+
+        if (!client.wasAuthSuccessful()) {
+            return fail(401, { action: "recovery_codes", message: "You are not authenticated" });
+        }
+
+        const data = await request.formData();
+        const code = data.get("code");
+        if (!code || typeof code != "string") {
+            return fail(400, { action: "recovery_codes", message: "Enter a code from your authenticator app" });
+        }
+
+        try {
+            const recovery_codes = await client.refreshRecoveryCodes(code.trim());
+            return { action: "recovery_codes", recovery_codes };
+        } catch (e) {
+            if (e instanceof IndexError) {
+                return fail(400, { action: "recovery_codes", message: e.message });
+            }
+
+            throw e;
+        }
+    },
+    disable_totp: async ({ cookies, request, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+
+        if (!client.wasAuthSuccessful()) {
+            return fail(401, { action: "totp", message: "You are not authenticated" });
+        }
+
+        const data = await request.formData();
+        const current_password = data.get("password");
+        const code = data.get("code");
+        if (!current_password || typeof current_password != "string" || !code || typeof code != "string") {
+            return fail(400, { action: "totp", message: "Enter your password and a code from your authenticator app" });
+        }
+
+        try {
+            await client.disableTotp({ current_password, code: code.trim() });
+        } catch (e) {
+            if (e instanceof IndexError) {
+                return fail(400, { action: "totp", message: e.message });
+            }
+
+            throw e;
+        }
+
+        return { action: "totp", success: true };
     },
 };

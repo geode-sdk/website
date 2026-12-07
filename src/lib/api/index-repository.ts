@@ -135,6 +135,25 @@ export interface EmailSetupBody {
     /** replace a pending request instead of failing with a conflict */
     force?: boolean;
 }
+export interface DisableTotpBody {
+    current_password: string;
+    /** a TOTP code or a recovery code */
+    code: string;
+}
+export interface TotpSetup {
+    /** base32 setup key */
+    secret: string;
+    /** otpauth:// url */
+    url: string;
+}
+export interface Tokens {
+    access_token: string;
+    refresh_token: string;
+}
+export interface MfaChallenge {
+    mfa_required: true;
+    challenge: string;
+}
 export interface ModLogoCacheParams {
     version?: string;
     status?: ModStatus;
@@ -275,7 +294,7 @@ export class IndexClient {
         return SetTokensResult.UNSET;
     }
 
-    async login(email: string, password: string): Promise<{ access_token: string; refresh_token: string }> {
+    async login(email: string, password: string): Promise<Tokens | MfaChallenge> {
         const url = new URL(`${BASE_URL}/v1/login`);
 
         const res = await this.fetch(url, {
@@ -290,7 +309,33 @@ export class IndexClient {
             throw new IndexError(json?.error ?? 'Failed to login');
         }
 
-        const json: BaseRequest<{ access_token: string, refresh_token: string }> = await res.json();
+        const json: BaseRequest<Tokens | MfaChallenge> = await res.json();
+        const validated = this.validate(json);
+
+        if ("mfa_required" in validated) {
+            return validated;
+        }
+
+        this.token = validated.access_token;
+        this.refreshToken = validated.refresh_token;
+        return validated;
+    }
+
+    async loginMfa(challenge: string, code: string): Promise<Tokens> {
+        const url = new URL(`${BASE_URL}/v1/login/mfa`);
+
+        const res = await this.fetch(url, {
+            headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
+            method: "POST",
+            body: JSON.stringify({ challenge, code }),
+        });
+
+        const json = await this.tryJson<BaseRequest<Tokens>>(res);
+
+        if (!this.isSuccess(res.status) || !json) {
+            throw new IndexError(json?.error || "Failed to login");
+        }
+
         const validated = this.validate(json);
 
         this.token = validated.access_token;
@@ -1100,6 +1145,92 @@ export class IndexClient {
             const data: BaseRequest<void> = await r.json();
             throw new IndexError(data.error);
         }
+    }
+
+    async startTotpSetup(current_password: string): Promise<TotpSetup> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/totp/setup`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ current_password }),
+            });
+        });
+
+        const data: BaseRequest<TotpSetup> = await r.json();
+        if (!this.isSuccess(r.status)) {
+            throw new IndexError(data.error);
+        }
+
+        return this.validate(data);
+    }
+
+    async confirmTotpSetup(code: string): Promise<string[]> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/totp/confirm`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ code }),
+            });
+        });
+
+        const data: BaseRequest<{ recovery_codes: string[] }> = await r.json();
+        if (!this.isSuccess(r.status)) {
+            throw new IndexError(data.error);
+        }
+
+        return this.validate(data).recovery_codes;
+    }
+
+    async disableTotp(body: DisableTotpBody): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/totp/disable`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+        });
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
+    }
+
+    async refreshRecoveryCodes(code: string): Promise<string[]> {
+        await this.checkAndTryRefreshAuth();
+
+        const r = await this.withRetry(async () => {
+            return await this.fetch(`${BASE_URL}/v1/me/totp/recovery-codes`, {
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                method: "POST",
+                body: JSON.stringify({ code }),
+            });
+        });
+
+        const data: BaseRequest<{ recovery_codes: string[] }> = await r.json();
+        if (!this.isSuccess(r.status)) {
+            throw new IndexError(data.error);
+        }
+
+        return this.validate(data).recovery_codes;
     }
 
     async startEmailSetup(body: EmailSetupBody): Promise<void> {

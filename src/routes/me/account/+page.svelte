@@ -19,6 +19,16 @@
     const self = $derived(data.self);
     const hasEmail = $derived(self.email !== null);
     const hasGitHub = $derived(self.github_id !== null);
+    const totpSetup = $derived(form && "setup" in form ? form.setup : undefined);
+    const recoveryCodes = $derived(form && "recovery_codes" in form ? form.recovery_codes : undefined);
+    let copiedRecoveryCodes = $state(false);
+    const copyRecoveryCodes = async () => {
+        if (!recoveryCodes) return;
+        await navigator.clipboard.writeText(recoveryCodes.join("\n"));
+        copiedRecoveryCodes = true;
+        setTimeout(() => (copiedRecoveryCodes = false), 2000);
+    };
+    const totpStatus = $derived(self.totp_enabled ? "On" : totpSetup ? "Setting up" : "Off");
 
     // reopen the row a submitted form came from, so its message shows in place
     const openOn = (action: string) => form?.action === action;
@@ -241,6 +251,141 @@
                 </Rollover>
             {/if}
         </section>
+
+        <section class="stack" aria-labelledby="two-factor">
+            <h2 id="two-factor">Two-factor authentication</h2>
+
+            <Rollover name="account" open={openOn("totp") || openOn("recovery_codes")}>
+                {#snippet summary()}{@render row("Authenticator app", totpStatus)}{/snippet}
+                {#if self.totp_enabled}
+                    <div class="stack">
+                        {#if recoveryCodes}
+                            <InfoBox type="warning">
+                                Save these recovery codes somewhere safe. Each one works once, if you lose access to
+                                your authenticator app.
+                                <br />
+                                <strong>This is the only time you will see them.</strong>
+                            </InfoBox>
+                            <ol class="recovery-codes" aria-label="Recovery codes">
+                                {#each recoveryCodes as code (code)}
+                                    <li>{code}</li>
+                                {/each}
+                            </ol>
+                            <Button
+                                type="button"
+                                icon={copiedRecoveryCodes ? "confirm" : "clipboard"}
+                                onclick={copyRecoveryCodes}>
+                                {copiedRecoveryCodes ? "Copied" : "Copy codes"}
+                            </Button>
+                        {/if}
+                        <form method="POST" action="?/regenerate_recovery_codes" class="stack" use:enhance>
+                            {#if form?.action === "recovery_codes" && "message" in form}
+                                <InfoBox type="error">{form.message}</InfoBox>
+                            {/if}
+                            <p class="hint">
+                                You have {self.recovery_codes_remaining ?? 0} unused recovery
+                                {self.recovery_codes_remaining === 1 ? "code" : "codes"}. Getting new ones replaces all
+                                of them.
+                            </p>
+                            <Field label="Authentication code">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput
+                                        {id}
+                                        name="code"
+                                        autocomplete="one-time-code"
+                                        autocapitalize="off"
+                                        spellcheck="false"
+                                        required
+                                        aria-describedby={describedBy} />
+                                {/snippet}
+                            </Field>
+                            <Button type="submit" bold design="primary-filled">Get new recovery codes</Button>
+                        </form>
+                        <Divider />
+                        <form method="POST" action="?/disable_totp" class="stack" use:enhance>
+                            {@render message("totp", "")}
+                            <Field label="Current password">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput
+                                        {id}
+                                        type="password"
+                                        name="password"
+                                        autocomplete="current-password"
+                                        required
+                                        aria-describedby={describedBy} />
+                                {/snippet}
+                            </Field>
+                            <Field
+                                label="Authentication code"
+                                hint="A code from your authenticator app, or a recovery code.">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput
+                                        {id}
+                                        name="code"
+                                        autocomplete="one-time-code"
+                                        autocapitalize="off"
+                                        spellcheck="false"
+                                        required
+                                        aria-describedby={describedBy} />
+                                {/snippet}
+                            </Field>
+                            <Button type="submit" bold design="danger">Turn off two-factor authentication</Button>
+                        </form>
+                    </div>
+                {:else if !hasEmail}
+                    <p class="hint">Set up email login before turning on two-factor authentication.</p>
+                {:else if totpSetup}
+                    <form method="POST" action="?/confirm_totp" class="stack" use:enhance>
+                        {@render message("totp", "")}
+                        <p class="hint">
+                            Scan the QR code with an authenticator app, or use the link / secret below. Then, enter the code from the authenticator app. This QR code expires in 30 minutes.
+                        </p>
+                        <img class="qr-code" src={totpSetup.qr} alt="QR code for your authenticator app" />
+                        <Button href={totpSetup.url} icon="view">Open in authenticator app</Button>
+                        <span class="setting | with-sidebar">
+                            <span class="setting-label | sidebar">Setup key</span>
+                            <code class="setup-key | not-sidebar">{totpSetup.secret}</code>
+                        </span>
+                        <input type="hidden" name="secret" value={totpSetup.secret} />
+                        <input type="hidden" name="url" value={totpSetup.url} />
+                        <Field label="Authentication code">
+                            {#snippet input(id, describedBy)}
+                                <TextInput
+                                    {id}
+                                    name="code"
+                                    inputmode="numeric"
+                                    autocomplete="one-time-code"
+                                    required
+                                    minlength={6}
+                                    maxlength={6}
+                                    pattern={"[0-9]{6}"}
+                                    aria-describedby={describedBy} />
+                            {/snippet}
+                        </Field>
+                        <Button type="submit" bold design="primary-filled">Turn on two-factor authentication</Button>
+                    </form>
+                {:else}
+                    <form method="POST" action="?/start_totp" class="stack" use:enhance>
+                        {@render message("totp", "Two-factor authentication turned off.")}
+                        <p class="hint">
+                            Ask for a code from an authenticator app whenever you sign in with your email and password.
+                        </p>
+                        <Field label="Current password">
+                            {#snippet input(id, describedBy)}
+                                <TextInput
+                                    {id}
+                                    type="password"
+                                    name="password"
+                                    autocomplete="current-password"
+                                    required
+                                    aria-describedby={describedBy} />
+                            {/snippet}
+                        </Field>
+                        <Button type="submit" bold design="primary-filled">Set up</Button>
+                    </form>
+                {/if}
+            </Rollover>
+        </section>
     </div>
 </Card>
 
@@ -264,5 +409,28 @@
 
     .setting-label {
         color: var(--text-300);
+    }
+
+    .qr-code {
+        display: block;
+        inline-size: min(12rem, 100%);
+        padding: var(--gap-small);
+        background-color: white;
+        border-radius: var(--radius-normal);
+        image-rendering: pixelated;
+    }
+
+    .setup-key {
+        overflow-wrap: anywhere;
+    }
+
+    .recovery-codes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        gap: var(--gap-small) var(--gap-normal);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: var(--font-monospace);
     }
 </style>
