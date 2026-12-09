@@ -29,6 +29,7 @@
         "@iconify/svelte": "^5.2.2",
         "@svelte-put/clickoutside": "^4.0.0",
         "dayjs": "^1.11.23",
+        "lean-qr": "^2.7.4",
         "redis": "^6.0",
         "strip-indent": "^4.1.1",
         "svelte-exmarkdown": "^5.0.2",

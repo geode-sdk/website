@@ -1,86 +1,84 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import Column from "./Column.svelte";
     import Icon from "./Icon.svelte";
 
     interface Props {
-        title: string;
+        /** plain text summary; use the `summary` snippet for anything richer */
+        title?: string;
+        summary?: Snippet;
         open?: boolean;
+        /** rollovers sharing a name open one at a time */
+        name?: string;
         children?: Snippet;
     }
 
-    let { title, open = $bindable(), children }: Props = $props();
-
-    if (open == undefined) {
-        open = true;
-    }
+    let { title, summary, open = $bindable(true), name, children }: Props = $props();
 </script>
 
-<details bind:open class:open>
-    <summary><Icon icon="down" /> {title}</summary>
-    <article><Column align="stretch" gap="tiny">{@render children?.()}</Column></article>
+<details class="rollover | box" bind:open {name}>
+    <summary class="cluster box">
+        <span class="chevron"><Icon icon="down" /></span>
+        {#if summary}
+            {@render summary()}
+        {:else}
+            {title}
+        {/if}
+    </summary>
+    <div class="content | stack box">{@render children?.()}</div>
 </details>
 
-<style lang="css">
-    details {
-        padding: 0.5rem;
-        border-radius: 0.5rem;
-        transition: all 300ms;
+<style>
+    .rollover {
+        --box-padding: var(--gap-small);
 
-        & > summary {
-            color: var(--text-50);
-            text-decoration: none;
-            font-size: 0.9em;
+        border-radius: var(--radius-normal);
+        transition: background-color var(--transition-duration) var(--transition-easing);
 
-            user-select: none;
-
-            transition-property: color, text-decoration;
-            transition-duration: 300ms;
-
-            display: inline-flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem;
-            padding-top: 0.2rem;
-            width: 100%;
-
-            cursor: pointer;
-
-            &:hover {
-                color: var(--secondary-50);
-                text-decoration: underline;
-            }
-            & > :global(.icon) {
-                transition: all 150ms;
-            }
-
-            &::marker,
-            &::-webkit-details-marker {
-                display: none;
-            }
-        }
-        & > article {
-            opacity: 0%;
-            transform-origin: top;
-            transform: scale(0%);
-            transition-property: opacity, transform;
-            transition-duration: 300ms;
-            padding: 0.5rem;
+        &[open] {
+            background-color: color-mix(in srgb, var(--background-300) 10%, transparent);
         }
     }
-    details.open {
-        background-color: color-mix(in srgb, var(--background-300) 10%, transparent);
-        & > summary {
+
+    summary {
+        --box-padding: var(--gap-small);
+        --cluster-align: start;
+
+        font-size: var(--rollover-font-size, 0.9em);
+        color: var(--text-50);
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+        transition: color var(--transition-duration) var(--transition-easing);
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            color: var(--secondary-50);
+            text-decoration: underline;
+        }
+
+        [open] > & {
             color: var(--secondary-300);
-            border-bottom: 0.1rem color-mix(in srgb, var(--secondary-300) 25%, transparent) solid;
-            & > :global(.icon) {
-                rotate: -180deg;
-            }
+            border-block-end: 1px solid color-mix(in srgb, var(--secondary-300) 25%, transparent);
         }
     }
-    details.open > article {
-        opacity: 100%;
-        transform: scale(100%);
+
+    /* one line tall, so the chevron centres on the first line of a multi-line summary */
+    .chevron {
+        display: inline-flex;
+        align-items: center;
+        block-size: 1lh;
+        transition: rotate var(--transition-duration) var(--transition-easing);
+
+        [open] > summary > & {
+            rotate: -180deg;
+        }
+    }
+
+    .content {
+        --stack-gap: var(--gap-tiny);
+        --box-padding: var(--gap-small);
     }
 </style>

@@ -39,6 +39,7 @@
         & > div {
             color: var(--text-950);
             --text-color: var(--text-950);
+            --link-color: var(--text-950);
             --link-hover: var(--primary-500);
             --link-weight: 700;
             pointer-events: auto;
