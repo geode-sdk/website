@@ -1,4 +1,5 @@
 import type { ServerDeveloper } from "./base";
+import { ServerModVersionProvenance } from "./trusted-publisher";
 
 export interface ServerDependency {
     mod_id: string;
@@ -54,6 +55,7 @@ export interface ServerModVersion {
     info?: string;
     created_at: string | null;
     updated_at: string | null;
+    provenance?: ServerModVersionProvenance;
 }
 
 export type ServerModVersionThreadLock = "none" | "internal" | "locked";

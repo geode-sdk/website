@@ -13,6 +13,7 @@ import type {
 import type { ServerStats } from "./models/stats";
 import type { Cookies } from "@sveltejs/kit";
 import { setCookieTokens } from "#lib/api/tokens.ts";
+import type { CreateTrustedPublisherBody, ServerTrustedPublisher } from "./models/trusted-publisher";
 
 const BASE_URL = PUBLIC_API_ENDPOINT || "https://api.geode-sdk.org";
 
@@ -932,5 +933,47 @@ export class IndexClient {
         const r = await this.fetch(`${BASE_URL}/v1/stats`);
         const data = await r.json();
         return this.validate<ServerStats>(data);
+    }
+
+    async getTrustedPublishers(id: string): Promise<ServerTrustedPublisher[]> {
+        await this.checkAndTryRefreshAuth();
+        const r = await this.withRetry(() => 
+            this.fetch(`${BASE_URL}/v1/mods/${id}/publishers`, {
+                headers: new Headers({ Authorization: `Bearer ${this.token}` }),
+            })
+        );
+
+        return this.validate<ServerTrustedPublisher[]>(await r.json());
+    }
+
+    async createTrustedPublisher(id: string, body: CreateTrustedPublisherBody): Promise<ServerTrustedPublisher> {
+        await this.checkAndTryRefreshAuth();
+        const r = await this.withRetry(() =>
+            this.fetch(`${BASE_URL}/v1/mods/${id}/publishers`, {
+                method: "POST",
+                headers: new Headers({
+                    Authorization: `Bearer ${this.token}`,
+                    "Content-Type": "application/json",
+                }),
+                body: JSON.stringify(body),
+            })
+        );
+
+        return this.validate<ServerTrustedPublisher>(await r.json());
+    }
+
+    async deleteTrustedPublisher(id: string, publisherId: number): Promise<void> {
+        await this.checkAndTryRefreshAuth();
+        const r = await this.withRetry(() =>
+            this.fetch(`${BASE_URL}/v1/mods/${id}/publishers/${publisherId}`, {
+                method: "DELETE",
+                headers: new Headers({ Authorization: `Bearer ${this.token}` }),
+            })
+        )
+
+        if (!this.isSuccess(r.status)) {
+            const data: BaseRequest<void> = await r.json();
+            throw new IndexError(data.error);
+        }
     }
 }

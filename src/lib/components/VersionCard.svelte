@@ -40,6 +40,16 @@
             <Icon icon="geode" />
             {version.geode}
         </span>
+        {#if version.provenance}
+            {@const p = version.provenance}
+            <span class="card-info | with-icon" title={`Built from ${p.git_ref} at ${p.commit_sha.slice(0, 7)}`}>
+                <Icon icon="github" />
+                Published via
+                <Link href={`https://github.com/${p.repository}/actions/runs/${p.run_id}`} newTab={true}>
+                    GitHub Actions
+                </Link>
+            </span>
+        {/if}
         <span class="card-info | with-icon wide">
             <VersionCards gd={version.gd} longForm={true} />
         </span>

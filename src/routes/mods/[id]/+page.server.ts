@@ -13,6 +13,11 @@ import type { Actions, PageServerLoad } from "./$types.js";
 import { error, fail } from "@sveltejs/kit";
 import type { ServerMod, ServerModDeprecation } from "#lib/api/models/mod.ts";
 import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
+import {
+    PUBLISHER_EVENTS,
+    type PublisherEvent,
+    type ServerTrustedPublisher,
+} from "#lib/api/models/trusted-publisher.js";
 
 export const actions: Actions = {
     update_mod_version: async ({ cookies, request, params, fetch }) => {
@@ -368,9 +373,70 @@ export const actions: Actions = {
 
         return { action: "delete_attachment", success: true, comment_id: commentId };
     },
+    add_publisher: async ({ cookies, request, params, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+        if (client.lastAuthStatus() === SetTokensResult.UNSET) {
+            return fail(401, { action: "add_publisher", error: "You need to be authenticated" });
+        }
+
+        const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
+        const WORKFLOW_RE = /^(\.github\/workflows\/)?[^/]+\.ya?ml$/;
+
+        const data = await request.formData();
+        const repository = String(data.get("repository") ?? "")
+            .trim()
+            .replace(/^https?:\/\/github\.com\//, "")
+            .replace(/\.git$|\/$/g, "");
+        const workflow_path = String(data.get("workflow_path") ?? "").trim();
+        const environment = String(data.get("environment") ?? "").trim() || undefined;
+        const allowed_events = data.getAll("allowed_events").filter((e): e is PublisherEvent => PUBLISHER_EVENTS.includes(e as PublisherEvent));
+        const patterns = String(data.get("allowed_ref_patterns") ?? "").split(/[\n,]/).map((p) => p.trim()).filter(Boolean);
+        
+        const values = {
+            repository,
+            workflow_path,
+            environment,
+            allowed_events,
+            patterns: patterns.join("\n"),
+        };
+
+        if (!REPO_RE.test(repository)) return fail(400, { action: "add_publisher", error: "Repository must be in the form owner/repo", values });
+        if (!WORKFLOW_RE.test(workflow_path)) return fail(400, { action: "add_publisher", error: "Workflow must be a .yml/.yaml file in .github/workflows", values });
+        if (allowed_events.length === 0) return fail(400, { action: "add_publisher", error: "Select at least one event", values });
+
+        try {
+            const created = await client.createTrustedPublisher(params.id, {
+                repository, workflow_path, environment, allowed_events,
+                allowed_ref_patterns: patterns.length ? patterns : undefined,
+            });
+            return { action: "add_publisher", success: true, created };
+        } catch (e) {
+            if (e instanceof IndexError) return fail(400, { action: "add_publisher", error: e.message, values });
+            throw e;
+        }
+    },
+    delete_publisher: async ({ cookies, request, params, fetch }) => {
+        const client = await tryCreateAuthenticatedClient(cookies, fetch);
+        if (client.lastAuthStatus() === SetTokensResult.UNSET) {
+            return fail(401, { action: "delete_publisher", error: "You need to be authenticated" });
+        }
+
+        const data = await request.formData();
+        const publisher_id = toIntSafe(data.get("publisher_id") as string | null);
+    
+        if (!publisher_id) return fail(400, { action: "delete_publisher", error: "Publisher ID is required" })
+
+        try {
+            await client.deleteTrustedPublisher(params.id, publisher_id);
+            return { action: "delete_publisher", success: true };
+        } catch (e) {
+            if (e instanceof IndexError) return fail(400, { action: "delete_publisher", error: e.message });
+            throw e;
+        }
+    },
 };
 
-export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
+export const load: PageServerLoad = async ({ fetch, url, params, cookies, parent }) => {
     const version_params: GetModVersionsParams = {
         page: toIntSafe(url.searchParams.get("page")),
         per_page: toIntSafe(url.searchParams.get("per_page")) ?? 20,
@@ -451,6 +517,14 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
         tags = await getCachedTags(client);
     } catch (e) {}
 
+    const { loggedInUser } = await parent();
+    let publishers: ServerTrustedPublisher[] | null = null;
+    if (loggedInUser && mod.developers.some((d) => d.id === loggedInUser.id)) {
+        try {
+            publishers = await client.getTrustedPublishers(id);
+        } catch {}
+    }
+
     return {
         mod,
         deprecation,
@@ -462,5 +536,6 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies }) => {
         comments,
         comment_page,
         comment_per_page,
+        publishers,
     };
 };

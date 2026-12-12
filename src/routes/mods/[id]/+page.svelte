@@ -30,6 +30,7 @@
     import ModThread from "#lib/components/Threads/ModThread.svelte";
     import Card from "#lib/components/Card.svelte";
     import Textarea from "#lib/components/ui/Textarea.svelte";
+    import TrustedPublishersSection from "#lib/components/TrustedPublishers/TrustedPublishersSection.svelte";
     import { getUserContext } from "#lib/context/user.js";
     import { setModContext } from "#lib/context/mod.js";
     import { setContext, untrack } from "svelte";
@@ -296,7 +297,7 @@
                                             </InfoBox>
                                         {/if}
 
-                                        {#if form?.success}
+                                        {#if form?.success && !("action" in form)}
                                             <InfoBox type="info">Action performed!</InfoBox>
                                         {/if}
 
@@ -337,6 +338,15 @@
                                             </form>
                                         {/if}
                                     </Column>
+                                </TabPage>
+                            {/if}
+                            {#if can_update_mod && data.publishers}
+                                <TabPage name="Publishing" id="publishing" icon="publish">
+                                    <TrustedPublishersSection
+                                        mod={data.mod}
+                                        publishers={data.publishers}
+                                        ownsMod={owns_mod}
+                                        {form} />
                                 </TabPage>
                             {/if}
                             {#if is_admin}
