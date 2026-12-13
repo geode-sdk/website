@@ -44,7 +44,7 @@
                                     loading = false;
                                 };
                             }}>
-                            <fieldset class="stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
+                            <fieldset class="bare-fieldset stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
                                 <Field
                                     label="Authentication code"
                                     hint="Enter the 6-digit code from your authenticator app, or one of your recovery codes.">
@@ -90,7 +90,7 @@
                                     loading = false;
                                 };
                             }}>
-                            <fieldset class="stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
+                            <fieldset class="bare-fieldset stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
                                 <Field label="Email">
                                     {#snippet input(id, describedBy)}
                                         <TextInput
@@ -131,13 +131,6 @@
     .login {
         inline-size: min(26rem, 100% - 2 * var(--gutter));
         margin-block: var(--gap-immense);
-    }
-
-    fieldset {
-        margin: 0;
-        padding: 0;
-        border: 0;
-        min-inline-size: 0;
     }
 
     .signup {

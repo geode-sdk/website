@@ -53,7 +53,7 @@
                                     loading = false;
                                 };
                             }}>
-                            <fieldset class="stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
+                            <fieldset class="bare-fieldset stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
                                 <Field
                                     label="Username"
                                     hint="Letters, numbers and single hyphens, up to 39 characters.">
@@ -116,13 +116,6 @@
     .login {
         inline-size: min(26rem, 100% - 2 * var(--gutter));
         margin-block: var(--gap-immense);
-    }
-
-    fieldset {
-        margin: 0;
-        padding: 0;
-        border: 0;
-        min-inline-size: 0;
     }
 
     .back-to-login {

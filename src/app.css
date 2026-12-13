@@ -206,6 +206,13 @@
     border-width: 0;
 }
 
+.bare-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
 /* horizontal page padding */
 .gutter {
     padding-inline: var(--gutter);
