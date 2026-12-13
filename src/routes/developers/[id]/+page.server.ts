@@ -19,11 +19,15 @@ export const actions: Actions = {
 
         const data = await request.formData();
 
-        // only be present if true, just in case it messes up auth or something
-        const verified = data.has("verified") ? true : undefined;
-        const admin = data.has("admin") ? true : undefined;
+        const verified = data.has("verified");
+        let admin: boolean | undefined = data.has("admin");
 
         try {
+            const self = await client.getSelf();
+            if (self.id === id) {
+                admin = undefined;
+            }
+
             await client.updateDeveloper(id, { verified, admin });
         } catch (e) {
             if (e instanceof IndexError) {

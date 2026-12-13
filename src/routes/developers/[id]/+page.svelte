@@ -1,11 +1,13 @@
 <script lang="ts">
     import { enhance } from "$app/forms";
     import type { PageData, ActionData } from "./$types.js";
-    import ModCard from "#lib/components/ModCard.svelte";
-    import Waves from "#lib/components/Waves.svelte";
-    import Gap from "#lib/components/Gap.svelte";
-    import DevRoleChip from "#lib/components/DevRoleChip.svelte";
     import Button from "#lib/components/Button.svelte";
+    import Card from "#lib/components/Card.svelte";
+    import DevRoleChip from "#lib/components/DevRoleChip.svelte";
+    import EmptyState from "#lib/components/EmptyState.svelte";
+    import InfoBox from "#lib/components/InfoBox.svelte";
+    import ModCard from "#lib/components/ModCard.svelte";
+    import ProfileHeader from "#lib/components/ProfileHeader.svelte";
 
     interface Props {
         data: PageData;
@@ -14,150 +16,94 @@
 
     let { data, form }: Props = $props();
 
+    const developer = $derived(data.developer);
     const isAdmin = $derived(data.loggedInUser?.admin || false);
+    const isSelf = $derived(data.loggedInUser?.id === developer.id);
+    const hasRoles = $derived(developer.verified || developer.admin);
 </script>
 
 <svelte:head>
-    <title>{data.developer.display_name}'s profile | Geode</title>
-    <meta name="description" content="{data.developer.display_name}'s developer profile on the Geode index" />
-    {#if data.developer.github_id !== null}
-        <meta name="og:image" content="https://avatars.githubusercontent.com/u/{data.developer.github_id}" />
+    <title>{developer.display_name}'s profile | Geode</title>
+    <meta name="description" content="{developer.display_name}'s developer profile on the Geode index" />
+    {#if developer.github_id !== null}
+        <meta name="og:image" content="https://avatars.githubusercontent.com/u/{developer.github_id}" />
     {/if}
     <meta name="og:image:width" content="100" />
     <meta name="og:image:height" content="100" />
 </svelte:head>
 
-<Waves type="top" />
-<Gap size="large" />
-
-<article class="flow">
-    <header class="card | with-sidebar">
-        <div class="sidebar | profile-pic-container">
-            {#if data.developer.github_id !== null}
-                <img
-                    src={`https://avatars.githubusercontent.com/u/${data.developer.github_id}`}
-                    alt="your profile avatar"
-                    width="225"
-                    height="225" />
-            {/if}
-        </div>
-        <div class="flow | not-sidebar">
-            <h1>{data.developer.display_name}</h1>
-            <p class="username">
-                {data.developer.username} ({data.developer.id})
-            </p>
-            <div class="chips">
-                {#if data.developer.verified}
-                    <DevRoleChip iconOnly={false} type="verified" />
-                {/if}
-                {#if data.developer.admin}
-                    <DevRoleChip type="admin" />
-                {/if}
-            </div>
-            <div class="profile-buttons">
-                <Button href="https://github.com/{data.developer.username}" icon="github">GitHub</Button>
-            </div>
-        </div>
-    </header>
-    {#if isAdmin}
-        <section class="card flow">
-            <h2>Modify user</h2>
-            <form method="POST" class="flow" action="?/modify_user" use:enhance>
-                <div class="form-control">
-                    <input type="checkbox" checked={data.developer.verified} name="verified" id="modify-verified" />
-                    <label for="modify-verified">Verified</label>
-                </div>
-
-                <div class="form-control">
-                    <input type="checkbox" checked={data.developer.admin} name="admin" id="modify-admin" />
-                    <label for="modify-admin">Admin</label>
-                </div>
-
-                <Button type="submit">Update</Button>
-            </form>
-        </section>
+{#snippet roles()}
+    {#if developer.verified}
+        <DevRoleChip type="verified" />
     {/if}
-    <section class="card | flow">
-        {#if data.error}
-            <small>Error loading page: {data.error}</small>
-        {/if}
+    {#if developer.admin}
+        <DevRoleChip type="admin" />
+    {/if}
+{/snippet}
 
-        {#if form?.message}
-            <small>Error submitting form: {form.message}</small>
-        {/if}
+<div class="profile | stack">
+    <ProfileHeader {developer} badges={hasRoles ? roles : undefined} />
 
-        <h2>Top mods</h2>
+    {#if isAdmin}
+        <Card padding="var(--gap-big)">
+            <form method="POST" action="?/modify_user" class="stack" use:enhance>
+                <h2>Modify user</h2>
+                {#if form?.success}
+                    <InfoBox type="info">Developer updated.</InfoBox>
+                {:else if form?.message}
+                    <InfoBox type="error">{form.message}</InfoBox>
+                {/if}
+                <div class="cluster" style:--cluster-gap="var(--gap-big)">
+                    <div class="form-control">
+                        <input type="checkbox" checked={developer.verified} name="verified" id="modify-verified" />
+                        <label for="modify-verified">Verified</label>
+                    </div>
+                    <div class="form-control">
+                        <input
+                            type="checkbox"
+                            checked={developer.admin}
+                            disabled={isSelf}
+                            aria-describedby={isSelf ? "modify-admin-hint" : undefined}
+                            name="admin"
+                            id="modify-admin" />
+                        <label for="modify-admin">Admin</label>
+                    </div>
+                    <Button type="submit" size="small">Update</Button>
+                </div>
+                {#if isSelf}
+                    <p id="modify-admin-hint" class="hint">You can't change your own admin status.</p>
+                {/if}
+            </form>
+        </Card>
+    {/if}
 
-        {#if data.mods && data.mods.count > 0}
-            <div class="mod-row">
-                {#each data.mods.data as mod (mod.id)}
-                    {@const version = mod.versions[0]}
-                    <ModCard style="list" {mod} {version} />
-                {/each}
-            </div>
-        {:else}
-            <p>This developer has no mods uploaded</p>
-        {/if}
-
-        <Button href="/mods?developer={data.developer.username}">
-            See more by {data.developer.display_name}
-        </Button>
-    </section>
-</article>
+    <Card padding="var(--gap-big)">
+        <section class="stack" style:--stack-gap="var(--gap-normal)" aria-labelledby="top-mods">
+            <h2 id="top-mods">Top mods</h2>
+            {#if data.error}
+                <InfoBox type="error">Couldn't load this developer's mods: {data.error.message}</InfoBox>
+            {:else if data.mods && data.mods.count > 0}
+                <div class="stack">
+                    {#each data.mods.data as mod (mod.id)}
+                        <ModCard style="list" {mod} version={mod.versions[0]} />
+                    {/each}
+                </div>
+                <Button href="/mods?developer={developer.username}">See all mods by {developer.display_name}</Button>
+            {:else}
+                <EmptyState
+                    icon="geode"
+                    title="No published mods"
+                    hint="{developer.display_name} hasn't published any mods yet." />
+            {/if}
+        </section>
+    </Card>
+</div>
 
 <style>
-    article {
-        margin-inline: 1rem;
-        box-sizing: border-box;
-        padding: min(3rem, 3vw);
-        width: 100%;
-    }
+    .profile {
+        --stack-gap: var(--gap-normal);
 
-    h1,
-    h2 {
-        margin: 0;
-    }
-
-    h1 {
-        font-size: 2.25rem;
-    }
-
-    header {
-        display: flex;
-        gap: 1rem;
-    }
-
-    .username {
-        color: var(--accent-300);
-    }
-
-    .profile-buttons {
-        display: flex;
-    }
-
-    .chips {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .profile-pic-container {
-        display: flex;
-        justify-content: center;
-    }
-
-    img {
-        border-radius: 0.5rem;
-    }
-
-    .form-control {
-        --flow-size: 0.15em;
-    }
-
-    .mod-row {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        inline-size: min(50rem, 100% - 2 * var(--gutter));
+        margin-block: var(--gap-immense);
     }
 </style>

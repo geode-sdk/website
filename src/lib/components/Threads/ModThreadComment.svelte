@@ -7,6 +7,7 @@
     } from "#lib/api/models/mod-version.ts";
     import { getUserContext } from "#lib/context/user.ts";
     import DevRoleChip from "../DevRoleChip.svelte";
+    import DeveloperAvatar from "../DeveloperAvatar.svelte";
     import Link from "../Link.svelte";
     import Button from "../Button.svelte";
     import Icon from "../Icon.svelte";
@@ -58,12 +59,7 @@
 
 <div class="comment | with-sidebar">
     <div class="sidebar">
-        <enhanced:img
-            src={`https://avatars.githubusercontent.com/u/${comment.author.github_id}`}
-            class="avatar"
-            width="50"
-            height="50"
-            alt={`developer ${comment.author.display_name}`}></enhanced:img>
+        <DeveloperAvatar developer={comment.author} size={50} />
     </div>
 
     <div class="body | not-sidebar stack">
@@ -260,10 +256,6 @@
     .comment {
         --sidebar-flex-basis: 50px;
         --sidebar-gap: var(--gap-small);
-    }
-
-    .avatar {
-        border-radius: var(--radius-small);
     }
 
     .author {

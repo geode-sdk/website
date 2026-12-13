@@ -23,7 +23,11 @@
 
     setContext<TabsContext>("tabs", { tabs, selectedTab });
 
-    const unsuscribe = tabs.subscribe((t) => ($selectedTab = t.length ? t[0].id : ""));
+    const unsuscribe = tabs.subscribe((t) => {
+        if (!t.some((tab) => tab.id === $selectedTab)) {
+            $selectedTab = t.length ? t[0].id : "";
+        }
+    });
     onDestroy(() => unsuscribe());
 </script>
 
