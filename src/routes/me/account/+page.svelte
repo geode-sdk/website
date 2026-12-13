@@ -365,6 +365,9 @@
                         <Button type="submit" bold design="primary-filled">Turn on two-factor authentication</Button>
                     </form>
                 {:else}
+                    <InfoBox type="warning">
+                        Configuring an autenticator app will log you out of all active sessions.
+                    </InfoBox>
                     <form method="POST" action="?/start_totp" class="stack" use:enhance>
                         {@render message("totp", "Two-factor authentication turned off.")}
                         <p class="hint">
