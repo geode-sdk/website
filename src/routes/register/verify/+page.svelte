@@ -7,6 +7,8 @@
     import Link from "#lib/components/Link.svelte";
     import LoadingOverlay from "#lib/components/LoadingOverlay.svelte";
     import type { ActionData, PageData } from "./$types.js";
+    import Field from "#lib/components/ui/Field.svelte";
+    import TextInput from "#lib/components/ui/TextInput.svelte";
 
     interface Props {
         data: PageData;
@@ -30,7 +32,7 @@
             <LoadingOverlay size="small" {loading}>
                 <div class="stack" style:--stack-gap="var(--gap-normal)">
                     {#if data.hasToken}
-                        <p>Click the button below to finish creating your account.</p>
+                        <p>Choose a password to finish creating your account.</p>
                         {#if form?.message}
                             <InfoBox type="error">{form.message}</InfoBox>
                         {/if}
@@ -44,9 +46,31 @@
                                     loading = false;
                                 };
                             }}>
-                            <Button type="submit" bold design="primary-filled" disabled={loading}>
-                                Create my account
-                            </Button>
+                            <fieldset class="bare-fieldset stack" disabled={loading} style:--stack-gap="var(--gap-normal)">
+                                <Field label="Password" hint="At least 8 characters.">
+                                    {#snippet input(id, describedBy)}
+                                        <TextInput
+                                            {id}
+                                            type="password"
+                                            name="password"
+                                            autocomplete="new-password"
+                                            aria-describedby={describedBy} />
+                                    {/snippet}
+                                </Field>
+                                <Field label="Confirm password">
+                                    {#snippet input(id, describedBy)}
+                                        <TextInput
+                                            {id}
+                                            type="password"
+                                            name="confirm-password"
+                                            autocomplete="new-password"
+                                            aria-describedby={describedBy} />
+                                    {/snippet}
+                                </Field>
+                                <Button type="submit" bold design="primary-filled" disabled={loading}>
+                                    Create my account
+                                </Button>
+                            </fieldset>
                         </form>
                     {:else}
                         <InfoBox type="error">

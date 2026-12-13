@@ -27,18 +27,8 @@ export const actions: Actions = {
             return fail(400, { message: "Enter an email address", username });
         }
 
-        const password = data.get("password");
-        const confirmation = data.get("confirm-password");
-        if (!password || typeof password != "string" || typeof confirmation != "string") {
-            return fail(400, { message: "Enter a password", username, email });
-        }
-
-        if (password !== confirmation) {
-            return fail(400, { message: "Passwords don't match.", username, email });
-        }
-
         try {
-            await client.register({ username, email, password, password_confirmation: confirmation });
+            await client.register({ username, email });
         } catch (e) {
             if (e instanceof IndexError) {
                 return fail(400, { message: e.message, username, email });

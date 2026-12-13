@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 };
 
 export const actions: Actions = {
-    verify: async ({ cookies, fetch, locals }) => {
+    verify: async ({ cookies, fetch, locals, request }) => {
         const client = new IndexClient({ fetch, clientAddress: locals.clientAddress });
 
         const token = verifyToken.get(cookies);
@@ -21,8 +21,20 @@ export const actions: Actions = {
             return fail(400, { message: "This link is incomplete or has expired. Please try again." });
         }
 
+        const data = await request.formData();
+
+        const password = data.get("password");
+        const confirmation = data.get("confirm-password");
+        if (!password || typeof password != "string" || typeof confirmation != "string") {
+            return fail(400, { message: "Enter a password" });
+        }
+
+        if (password !== confirmation) {
+            return fail(400, { message: "Passwords don't match" });
+        }
+
         try {
-            const tokens = await client.verifyRegistration(token);
+            const tokens = await client.verifyRegistration({ token, password, password_confirmation: confirmation });
             setCookieTokens(tokens.access_token, tokens.refresh_token, cookies);
         } catch (e) {
             if (e instanceof IndexError) {

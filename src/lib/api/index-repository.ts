@@ -111,6 +111,9 @@ export interface ResetPasswordBody {
 export interface RegisterBody {
     username: string;
     email: string;
+}
+export interface RegisterVerifyBody {
+    token: string;
     password: string;
     password_confirmation: string;
 }
@@ -359,13 +362,13 @@ export class IndexClient {
         }
     }
 
-    async verifyRegistration(token: string): Promise<{ access_token: string; refresh_token: string }> {
+    async verifyRegistration(body: RegisterVerifyBody): Promise<{ access_token: string; refresh_token: string }> {
         const url = new URL(`${BASE_URL}/v1/register/verify`);
 
         const res = await this.fetch(url, {
             headers: { "Content-Type": "application/json", ...this.forwardedHeaders() },
             method: "POST",
-            body: JSON.stringify({ token }),
+            body: JSON.stringify(body),
         });
 
         const json = await this.tryJson<BaseRequest<{ access_token: string; refresh_token: string }>>(res);

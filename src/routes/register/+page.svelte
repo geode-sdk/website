@@ -78,26 +78,6 @@
                                             aria-describedby={describedBy} />
                                     {/snippet}
                                 </Field>
-                                <Field label="Password" hint="At least 8 characters.">
-                                    {#snippet input(id, describedBy)}
-                                        <TextInput
-                                            {id}
-                                            type="password"
-                                            name="password"
-                                            autocomplete="new-password"
-                                            aria-describedby={describedBy} />
-                                    {/snippet}
-                                </Field>
-                                <Field label="Confirm password">
-                                    {#snippet input(id, describedBy)}
-                                        <TextInput
-                                            {id}
-                                            type="password"
-                                            name="confirm-password"
-                                            autocomplete="new-password"
-                                            aria-describedby={describedBy} />
-                                    {/snippet}
-                                </Field>
                                 <Button type="submit" bold design="primary-filled">Create account</Button>
                             </fieldset>
                         </form>
