@@ -345,6 +345,7 @@
                                     <TrustedPublishersSection
                                         mod={data.mod}
                                         publishers={data.publishers}
+                                        providers={data.oidcProviders}
                                         ownsMod={owns_mod}
                                         {form} />
                                 </TabPage>

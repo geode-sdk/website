@@ -5,7 +5,7 @@ import {
     type GetModVersionsParams,
     SetTokensResult,
 } from "#lib/api/index-repository.js";
-import { getCachedTags } from "#lib/server/cache.js";
+import { getCachedOidcProviders, getCachedTags } from "#lib/server/cache.js";
 import { toIntSafe } from "#lib/api/helpers.js";
 import type { ServerTag } from "#lib/api/models/base.js";
 import type { ModStatus, ServerModVersion, ServerModVersionThreadComment } from "#lib/api/models/mod-version.js";
@@ -14,10 +14,10 @@ import { error, fail } from "@sveltejs/kit";
 import type { ServerMod, ServerModDeprecation } from "#lib/api/models/mod.ts";
 import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 import {
-    PUBLISHER_EVENTS,
-    type PublisherEvent,
+    type ServerOidcProvider,
     type ServerTrustedPublisher,
 } from "#lib/api/models/trusted-publisher.js";
+import { isForge, parseForgeUrl } from "#lib/forge.js";
 
 export const actions: Actions = {
     update_mod_version: async ({ cookies, request, params, fetch }) => {
@@ -379,34 +379,76 @@ export const actions: Actions = {
             return fail(401, { action: "add_publisher", error: "You need to be authenticated" });
         }
 
-        const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
-        const WORKFLOW_RE = /^(\.github\/workflows\/)?[^/]+\.ya?ml$/;
-
         const data = await request.formData();
-        const repository = String(data.get("repository") ?? "")
-            .trim()
-            .replace(/^https?:\/\/github\.com\//, "")
-            .replace(/\.git$|\/$/g, "");
-        const workflow_path = String(data.get("workflow_path") ?? "").trim();
-        const environment = String(data.get("environment") ?? "").trim() || undefined;
-        const allowed_events = data.getAll("allowed_events").filter((e): e is PublisherEvent => PUBLISHER_EVENTS.includes(e as PublisherEvent));
-        const patterns = String(data.get("allowed_ref_patterns") ?? "").split(/[\n,]/).map((p) => p.trim()).filter(Boolean);
-        
-        const values = {
-            repository,
-            workflow_path,
-            environment,
-            allowed_events,
-            patterns: patterns.join("\n"),
+        const field = (name: string) => {
+            const value = data.get(name);
+            return typeof value === "string" ? value.trim() : "";
         };
 
-        if (!REPO_RE.test(repository)) return fail(400, { action: "add_publisher", error: "Repository must be in the form owner/repo", values });
-        if (!WORKFLOW_RE.test(workflow_path)) return fail(400, { action: "add_publisher", error: "Workflow must be a .yml/.yaml file in .github/workflows", values });
-        if (allowed_events.length === 0) return fail(400, { action: "add_publisher", error: "Select at least one event", values });
+        const provider = field("provider");
+        const rawRepository = field("repository");
+        const rawWorkflowPath = field("workflow_path");
+        const rawEnvironment = field("environment");
+        const rawEvents = data.getAll("allowed_events").filter((e): e is string => typeof e === "string");
+        const patterns = field("allowed_ref_patterns")
+            .split(/[\n,]/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+        const values = {
+            provider,
+            repository: rawRepository,
+            workflow_path: rawWorkflowPath,
+            environment: rawEnvironment,
+            allowed_events: rawEvents,
+            patterns: patterns.join("\n"),
+        };
+        const invalid = (error: string) => fail(400, { action: "add_publisher", error, values });
+
+        let providers: ServerOidcProvider[];
+        try {
+            providers = await getCachedOidcProviders(client);
+        } catch {
+            return invalid("Couldn't load the list of providers, please try again later");
+        }
+
+        const forge = isForge(provider) ? providers.find((p) => p.id === provider) : undefined;
+        if (!forge) {
+            return invalid("Choose a provider");
+        }
+
+        const parsed = parseForgeUrl(rawRepository);
+        if (parsed && parsed.provider !== forge.id) {
+            const urlForge = providers.find((p) => p.id === parsed.provider)?.name ?? parsed.provider;
+            return invalid(`That's a ${urlForge} repository, but ${forge.name} is selected`);
+        }
+        const repository = parsed?.repo ?? rawRepository.replace(/\.git$|\/+$/g, "");
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) {
+            return invalid("Repository must be in the form owner/repo");
+        }
+
+        const workflowDir = `${forge.workflow_dir}/workflows/`;
+        const workflow_path = rawWorkflowPath.startsWith(workflowDir)
+            ? rawWorkflowPath.slice(workflowDir.length)
+            : rawWorkflowPath;
+        if (!/^[^/]+\.ya?ml$/.test(workflow_path)) {
+            return invalid(`Workflow must be a .yml or .yaml file in ${workflowDir}`);
+        }
+
+        const allowed_events = rawEvents.filter((e) => forge.events.includes(e));
+        if (allowed_events.length === 0) {
+            return invalid("Select at least one trigger");
+        }
+
+        const environment = forge.supports_environments ? rawEnvironment || undefined : undefined;
 
         try {
             const created = await client.createTrustedPublisher(params.id, {
-                repository, workflow_path, environment, allowed_events,
+                provider: forge.id,
+                repository,
+                workflow_path,
+                environment,
+                allowed_events,
                 allowed_ref_patterns: patterns.length ? patterns : undefined,
             });
             return { action: "add_publisher", success: true, created };
@@ -519,9 +561,14 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies, parent
 
     const { loggedInUser } = await parent();
     let publishers: ServerTrustedPublisher[] | null = null;
+    let oidcProviders: ServerOidcProvider[] = [];
     if (loggedInUser && mod.developers.some((d) => d.id === loggedInUser.id)) {
         try {
             publishers = await client.getTrustedPublishers(id);
+        } catch {}
+
+        try {
+            oidcProviders = await getCachedOidcProviders(client);
         } catch {}
     }
 
@@ -537,5 +584,6 @@ export const load: PageServerLoad = async ({ fetch, url, params, cookies, parent
         comment_page,
         comment_per_page,
         publishers,
+        oidcProviders,
     };
 };

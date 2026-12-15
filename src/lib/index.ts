@@ -10,6 +10,7 @@ export const icons = {
     bluesky: "simple-icons:bluesky",
     docs: "mdi:file-document",
     github: "mdi:github",
+    codeberg: "simple-icons:codeberg",
     download: "mdi:download",
     browse: "mdi:database-search",
     gd: "@:gd-icon",

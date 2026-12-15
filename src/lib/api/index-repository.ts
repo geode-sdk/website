@@ -13,7 +13,7 @@ import type {
 import type { ServerStats } from "./models/stats";
 import type { Cookies } from "@sveltejs/kit";
 import { setCookieTokens } from "#lib/api/tokens.ts";
-import type { CreateTrustedPublisherBody, ServerTrustedPublisher } from "./models/trusted-publisher";
+import type { CreateTrustedPublisherBody, ServerOidcProvider, ServerTrustedPublisher } from "./models/trusted-publisher";
 
 const BASE_URL = PUBLIC_API_ENDPOINT || "https://api.geode-sdk.org";
 
@@ -975,5 +975,12 @@ export class IndexClient {
             const data: BaseRequest<void> = await r.json();
             throw new IndexError(data.error);
         }
+    }
+
+    async getOidcProviders(): Promise<ServerOidcProvider[]> {
+        const r = await this.fetch(`${BASE_URL}/v1/oidc/providers`);
+        const data = await r.json();
+
+        return this.validate<ServerOidcProvider[]>(data);
     }
 }

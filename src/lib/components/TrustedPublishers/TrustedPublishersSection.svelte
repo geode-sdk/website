@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { ServerMod } from "#lib/api/models/mod.ts";
-    import type { ServerTrustedPublisher } from "#lib/api/models/trusted-publisher.ts";
+    import type { ServerOidcProvider, ServerTrustedPublisher } from "#lib/api/models/trusted-publisher.ts";
+    import { parseForgeUrl } from "#lib/forge.ts";
     import InfoBox from "#lib/components/InfoBox.svelte";
     import PublishWorkflowSnippet from './PublishWorkflowSnippet.svelte';
     import TrustedPublisherCard from "./TrustedPublisherCard.svelte";
@@ -9,6 +10,7 @@
     interface Props {
         mod: ServerMod;
         publishers: ServerTrustedPublisher[];
+        providers: ServerOidcProvider[];
         ownsMod: boolean;
         form: {
             action?: string;
@@ -19,16 +21,25 @@
         } | null;
     }
 
-    let { mod, publishers, ownsMod, form }: Props = $props();
+    let { mod, publishers, providers, ownsMod, form }: Props = $props();
+
+    const sourceUrl = $derived(mod.repository ?? mod.links?.source);
 
     const created = $derived(
         form?.action === "add_publisher" && form.success ? form.created : undefined,
+    );
+
+    const snippetProvider = $derived(
+        created?.provider ??
+            publishers[0]?.provider ??
+            (sourceUrl ? parseForgeUrl(sourceUrl)?.provider : undefined) ??
+            "github",
     );
 </script>
 
 <section class="publishing | stack">
     <InfoBox type="info">
-        Let a GitHub Actions workflow submit new versions without a personal access token.
+        Let CI workflows submit new versions without a personal access token.
         Versions published this way are still reviewed like manual submissions.
     </InfoBox>
 
@@ -44,13 +55,13 @@
     <hr>
 
     {#if ownsMod}
-        <TrustedPublisherForm sourceUrl={mod.repository ?? mod.links?.source} {form} />
+        <TrustedPublisherForm {providers} {sourceUrl} {form} />
         <hr>
     {:else}
         <InfoBox type="info">Only the mod owner can add or remove trusted publishers.</InfoBox>
     {/if}
 
-    <PublishWorkflowSnippet modId={mod.id}
+    <PublishWorkflowSnippet modId={mod.id} provider={snippetProvider}
         workflowFile={created?.workflow_path} environment={created?.environment}
         open={!!created} />
 </section>

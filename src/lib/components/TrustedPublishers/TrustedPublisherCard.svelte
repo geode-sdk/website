@@ -3,6 +3,8 @@
     import type { ServerTrustedPublisher } from "#lib/api/models/trusted-publisher.ts";
     import type { ServerModDeveloper } from "#lib/api/models/mod-developer.ts";
     import { serverTimestampToAgoString, serverTimestampToDateString } from "#lib";
+    import { forgeIcon, forgeRepoUrl } from "#lib/forge.ts";
+    import Icon from "#lib/components/Icon.svelte";
     import Label from "#lib/components/Label.svelte";
     import Link from "#lib/components/Link.svelte";
     import Button from "#lib/components/Button.svelte";
@@ -17,12 +19,15 @@
     let { publisher, developers, canManage }: Props = $props();
     
     const creator = $derived(developers.find((d) => d.id === publisher.created_by));
-    const repoUrl = $derived(`https://github.com/${publisher.repository_name}`);
+    const repoUrl = $derived(forgeRepoUrl(publisher.provider, publisher.repository_name));
 </script>
 
 <article class="publisher | stack">
     <header class="cluster">
-        <Link href={repoUrl} newTab={true}>{publisher.repository_name}</Link>
+        <span class="with-icon">
+            <Icon icon={forgeIcon(publisher.provider)} />
+            <Link href={repoUrl} newTab={true}>{publisher.repository_name}</Link>
+        </span>
         <code>{publisher.workflow_path}</code>
         {#if publisher.environment}
             <Label design="accent-alt">env: {publisher.environment}</Label>

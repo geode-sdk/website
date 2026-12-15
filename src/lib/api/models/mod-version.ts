@@ -1,5 +1,5 @@
 import type { ServerDeveloper } from "./base";
-import { ServerModVersionProvenance } from "./trusted-publisher";
+import type { ServerModVersionProvenance } from "./trusted-publisher";
 
 export interface ServerDependency {
     mod_id: string;
