@@ -21,6 +21,7 @@
 </script>
 
 <button
+    type="button"
     class="select-button {design}"
     class:selected
     onclick={() => {
