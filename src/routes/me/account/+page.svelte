@@ -228,7 +228,7 @@
                     <form method="POST" action="?/unlink_github" class="stack" use:enhance>
                         {@render message("github", "GitHub unlinked.")}
                         <p class="hint">
-                            You'll sign in with {self.email} and your password from now on. You can link GitHub again later.
+                            If you unlink your GitHub account, you'll sign in with {self.email} and your password. You can link GitHub again later.
                         </p>
                         <Field label="Password">
                             {#snippet input(id, describedBy)}
