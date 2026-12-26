@@ -1,15 +1,18 @@
 <script lang="ts">
     import type { ActionData, PageData } from "./$types.js";
-    import { enhance } from "$app/forms";
+    import { enhance, type SubmitFunction } from "$app/forms";
     import Button from "#lib/components/Button.svelte";
-    import MyPendingModCard from "#lib/components/MyPendingModCard.svelte";
+    import Card from "#lib/components/Card.svelte";
+    import Divider from "#lib/components/Divider.svelte";
+    import EmptyState from "#lib/components/EmptyState.svelte";
     import InfoBox from "#lib/components/InfoBox.svelte";
-    import Row from "#lib/components/Row.svelte";
     import Link from "#lib/components/Link.svelte";
-
-    let updatingSelf = $state(false);
-
-    let submittingMod = $state(false);
+    import ModCard from "#lib/components/ModCard.svelte";
+    import RejectedModRow from "#lib/components/RejectedModRow.svelte";
+    import TabPage from "#lib/components/TabPage.svelte";
+    import Tabs from "#lib/components/Tabs.svelte";
+    import Field from "#lib/components/ui/Field.svelte";
+    import TextInput from "#lib/components/ui/TextInput.svelte";
 
     interface Props {
         data: PageData;
@@ -18,156 +21,205 @@
 
     let { data, form = $bindable() }: Props = $props();
 
-    const self = $derived(data.self);
-    const myPendingMods = $derived(data.myPendingMods.filter((mod) => mod.versions.length > 0));
-    const myRejectedMods = $derived(data.myRejectedMods.filter((mod) => mod.versions.length > 0));
+    let submitting = $state(false);
+
+    // a published mod with an update in review is listed in both tabs
+    const published = $derived(data.mods.accepted.filter((mod) => mod.versions.length > 0));
+    const inReview = $derived(data.mods.pending.filter((mod) => mod.versions.length > 0));
+    const rejected = $derived(data.mods.rejected.filter((mod) => mod.versions.length > 0));
+
+    const updatable = $derived(
+        [...published, ...inReview, ...rejected]
+            .filter((mod, i, all) => all.findIndex((other) => other.id === mod.id) === i)
+            .map((mod) => ({ id: mod.id, name: mod.versions[0].name }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+
+    let modId = $state("");
+    let link = $state("");
+
+    // this should work like 90% of the time
+    const linkedMod = $derived.by(() => {
+        if (!URL.canParse(link)) {
+            return undefined;
+        }
+
+        const file = new URL(link).pathname.split("/").pop() ?? "";
+        const id = decodeURIComponent(file).replace(/\.geode$/, "");
+
+        return updatable.find((mod) => mod.id === id);
+    });
+
+    $effect(() => {
+        if (linkedMod) {
+            modId = linkedMod.id;
+        }
+    });
+
+    // both forms share the link, so it carries over when switching tabs
+    const submit: SubmitFunction = () => {
+        form = null;
+        submitting = true;
+        return async ({ result, update }) => {
+            await update({ reset: false });
+            if (result.type === "success") {
+                link = "";
+            }
+            submitting = false;
+        };
+    };
 </script>
 
 <svelte:head>
-    <title>Your profile | Geode</title>
-    <meta name="description" content="See your own profile on Geode" />
+    <title>Your mods | Geode</title>
+    <meta name="description" content="Manage your existing mods" />
 </svelte:head>
 
-<main>
-    <h1>Your profile</h1>
+{#snippet linkField(label: string)}
+    <Field label="Link to the .geode file">
+        {#snippet input(id, describedBy)}
+            <div class="submit-row | with-sidebar">
+                <TextInput
+                    class="not-sidebar"
+                    {id}
+                    type="url"
+                    name="download_link"
+                    required
+                    value={link}
+                    oninput={(e) => (link = e.currentTarget.value)}
+                    placeholder="https://github.com/you/your-mod/releases/download/v1.0.0/you.your-mod.geode"
+                    aria-describedby={describedBy} />
+                <Button class="sidebar" type="submit" bold design="primary-filled" disabled={submitting}>
+                    {label}
+                </Button>
+            </div>
+        {/snippet}
+    </Field>
+{/snippet}
 
-    <div class="| with-sidebar container">
-        <aside class="card | sidebar">
-            <img
-                src={`https://avatars.githubusercontent.com/u/${self.github_id}`}
-                alt="your profile avatar"
-                width="225"
-                height="225" />
-            <form
-                method="POST"
-                action="?/update_self"
-                use:enhance={() => {
-                    return async ({ update }) => {
-                        form = null;
-                        updatingSelf = true;
-                        await update({ reset: false });
-                        updatingSelf = false;
-                    };
-                }}>
-                <div class="form-control">
-                    <label for="display_name">Display name:</label>
-                    <input
-                        required
-                        minlength="2"
-                        type="text"
-                        value={self.display_name}
-                        name="display_name"
-                        id="display_name" />
-                </div>
-                <div class="form-button">
-                    <Button type="submit" disabled={updatingSelf}>Update</Button>
-                </div>
-            </form>
-        </aside>
-        <section class="actions | card flow | not-sidebar">
+{#snippet newModForm()}
+    <form method="POST" action="?/upload_mod" class="stack" use:enhance={submit}>
+        {@render linkField("Submit mod")}
+        {#if linkedMod}
+            <p class="hint" role="status">
+                This file looks like an update to {linkedMod.name}. Submit it from the Update a mod tab instead.
+            </p>
+        {/if}
+    </form>
+{/snippet}
+
+<Card padding="var(--gap-big)">
+    <div class="stack" style:--stack-gap="var(--gap-big)">
+        <section class="stack" aria-labelledby="submit-mod">
+            <h2 id="submit-mod">Submit a mod</h2>
             {#if form?.success}
-                <InfoBox type="info">Action performed!</InfoBox>
-            {:else if form}
-                <InfoBox type="error">{form?.message}</InfoBox>
+                <InfoBox type="info">{form.kind === "update" ? "Update submitted." : "Mod submitted."}</InfoBox>
+            {:else if form?.message}
+                <InfoBox type="error">{form.message}</InfoBox>
             {/if}
-            <h2>Logout</h2>
-            <form method="POST">
-                <Row justify="start" gap="tiny">
-                    <Button formaction="?/logout" type="submit" design="primary-filled">Logout</Button>
-                    <Button formaction="?/logout_all" type="submit" design="primary-filled">Logout all devices</Button>
-                </Row>
-            </form>
-            <h2>Submit a new mod</h2>
-            <form
-                method="POST"
-                action="?/upload_mod"
-                class="flow"
-                use:enhance={() => {
-                    return async ({ update }) => {
-                        form = null;
-                        submittingMod = true;
-                        await update();
-                        submittingMod = false;
-                    };
-                }}>
-                <div class="form-control">
-                    <label for="download_link">Download URL:</label>
-                    <input type="text" id="download_link" name="download_link" required />
-                </div>
-                <p>
-                    Please check the <Link href="https://docs.geode-sdk.org/mods/guidelines">Mod Guidelines</Link> before
-                    submitting. Vibecoded mods are generally against the Mod Guidelines.
-                </p>
-                <p>
-                    If you are submitting a closed-source mod, please invite a member of the Geode Team to read the
-                    mod's source code and explain why the mod is closed source.
-                </p>
-                <Button type="submit" disabled={submittingMod}>Upload</Button>
-            </form>
-            <h2>Your pending mods</h2>
-            <ul role="list">
-                {#each myPendingMods as mod}
-                    <li><MyPendingModCard {mod} /></li>
-                {:else}
-                    <p>You have no pending mods</p>
-                {/each}
-            </ul>
-            <h2>Your rejected mods</h2>
-            <ul role="list">
-                {#each myRejectedMods as mod}
-                    <li><MyPendingModCard {mod} /></li>
-                {:else}
-                    <p>You have no rejected mods</p>
-                {/each}
-            </ul>
+            {#if updatable.length > 0}
+                <Tabs>
+                    <TabPage name="New mod" id="new-mod" icon="geode">
+                        {@render newModForm()}
+                    </TabPage>
+                    <TabPage name="Update a mod" id="update-mod" icon="time-update">
+                        <form method="POST" action="?/upload_mod" class="stack" use:enhance={submit}>
+                            <input type="hidden" name="kind" value="update" />
+                            <Field label="Mod to update" hint="Search by id or name">
+                                {#snippet input(id, describedBy)}
+                                    <TextInput
+                                        {id}
+                                        name="mod_id"
+                                        list="updatable-mods"
+                                        required
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                        pattern={updatable.map((mod) => mod.id.replaceAll(".", "\\.")).join("|")}
+                                        title="Choose one of your mods from the list"
+                                        placeholder="you.your-mod"
+                                        value={modId}
+                                        oninput={(e) => (modId = e.currentTarget.value)}
+                                        aria-describedby={describedBy} />
+                                    <datalist id="updatable-mods">
+                                        {#each updatable as mod (mod.id)}
+                                            <option value={mod.id}>{mod.name}</option>
+                                        {/each}
+                                    </datalist>
+                                {/snippet}
+                            </Field>
+                            {@render linkField("Submit update")}
+                        </form>
+                    </TabPage>
+                </Tabs>
+            {:else}
+                {@render newModForm()}
+            {/if}
+            <p class="hint">
+                Please check the <Link href="https://docs.geode-sdk.org/mods/guidelines">Mod Guidelines</Link>
+                before submitting. Vibecoded mods are generally against the Mod Guidelines.
+                <br />
+                If you are submitting a closed-source mod, please invite a member of the Geode Team to read the mod's source
+                code.
+            </p>
+        </section>
+
+        <Divider />
+
+        <section class="stack" style:--stack-gap="var(--gap-normal)" aria-labelledby="your-mods">
+            <h2 id="your-mods">Your mods</h2>
+            <Tabs>
+                <TabPage name={`Published (${published.length})`} id="published" icon="verified">
+                    <div class="stack">
+                        {#each published as mod (mod.id)}
+                            <ModCard style="list" {mod} version={mod.versions[0]} />
+                        {:else}
+                            <EmptyState
+                                icon="verified"
+                                title="No published mods yet"
+                                hint="You don't have any published mods yet. Paste a link above to send your first one for review.">
+                                {#snippet action()}
+                                    <Link href="https://docs.geode-sdk.org/">Learn how to make a mod</Link>
+                                {/snippet}
+                            </EmptyState>
+                        {/each}
+                    </div>
+                </TabPage>
+                <TabPage name={`In review (${inReview.length})`} id="in-review" icon="time">
+                    <div class="stack">
+                        {#each inReview as mod (mod.id)}
+                            <ModCard style="list" {mod} version={mod.versions[0]} />
+                        {:else}
+                            <EmptyState
+                                icon="time"
+                                title="Nothing in review"
+                                hint="Mods you submit wait here until an index admin reviews them." />
+                        {/each}
+                    </div>
+                </TabPage>
+                <TabPage name={`Rejected (${rejected.length})`} id="rejected" icon="rejected">
+                    <div class="stack">
+                        {#each rejected as mod (mod.id)}
+                            <RejectedModRow {mod} version={mod.versions[0]} />
+                        {:else}
+                            <EmptyState
+                                icon="rejected"
+                                title="No rejected mods"
+                                hint="You don't have any rejected mods, congrats!" />
+                        {/each}
+                    </div>
+                </TabPage>
+            </Tabs>
         </section>
     </div>
-</main>
+</Card>
 
-<style lang="css">
-    h1 {
-        margin-bottom: 1rem;
-        text-align: center;
-        font-weight: 600;
-        color: var(--text-50);
-        font-size: var(--font-size-long-title);
-    }
+<style>
+    .submit-row {
+        --sidebar-flex-basis: auto;
+        --sidebar-content-min: 60%;
+        --sidebar-gap: var(--gap-small);
 
-    h2 {
-        --flow-size: 0.7em;
-        margin: 0;
-    }
-
-    main {
-        margin-inline: 1rem;
-    }
-
-    label {
-        font-size: 0.9rem;
-    }
-
-    input {
-        padding: 0.5rem;
-        border: 1px solid var(--secondary-200);
-        border-radius: 0.2rem;
-        font-size: 1rem;
-    }
-
-    aside {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        align-items: center;
-    }
-
-    img {
-        border-radius: 0.5rem;
-    }
-
-    .form-button {
-        margin-top: 1rem;
-        display: flex;
-        gap: 0.5rem;
-        flex-direction: row-reverse;
+        /* the button takes the input's height */
+        align-items: stretch;
     }
 </style>

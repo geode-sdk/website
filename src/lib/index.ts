@@ -66,6 +66,8 @@ export const icons = {
     "image-missing": "mdi:file-image-remove",
     eye: "mdi:eye",
     account: "mdi:account-circle",
+    settings: "mdi:cog",
+    logout: "mdi:logout",
     admin: "mdi:security",
     clipboard: "mdi:content-copy",
     attachment: "mdi:paperclip",

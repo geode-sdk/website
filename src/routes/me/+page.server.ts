@@ -1,34 +1,9 @@
 import { fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types.js";
-import { IndexError, IndexNotAuthenticated } from "#lib/api/index-repository.js";
+import { IndexError, IndexNotAuthenticated, ModSort } from "#lib/api/index-repository.js";
 import { tryCreateAuthenticatedClient } from "#lib/server/index.ts";
 
 export const actions: Actions = {
-    update_self: async ({ cookies, request, fetch }) => {
-        const client = await tryCreateAuthenticatedClient(cookies, fetch);
-
-        if (!client.wasAuthSuccessful()) {
-            return fail(401, { message: "You are not authenticated" });
-        }
-
-        const data = await request.formData();
-        const display_name = data.get("display_name");
-        if (!display_name || typeof display_name != "string") {
-            return fail(400, { display_name, missing: true });
-        }
-
-        try {
-            await client.updateProfile({ display_name });
-        } catch (e) {
-            if (e instanceof IndexError) {
-                return fail(400, { message: e.message });
-            }
-
-            throw e;
-        }
-
-        return { success: true };
-    },
     upload_mod: async ({ cookies, request, fetch }) => {
         const client = await tryCreateAuthenticatedClient(cookies, fetch);
 
@@ -43,15 +18,27 @@ export const actions: Actions = {
             return fail(400, { message: "Download link is invalid" });
         }
 
+        const kind = data.get("kind") === "update" ? "update" : "new";
+        const mod_id = data.get("mod_id");
+        if (kind === "update" && (!mod_id || typeof mod_id != "string")) {
+            return fail(400, { message: "Choose the mod to update" });
+        }
+
         try {
-            await client.createMod({ download_link });
+            if (kind == "update") {
+                await client.createModVersion(mod_id as string, { download_link });
+            } else {
+                await client.createMod({ download_link });
+            }
         } catch (e) {
             if (e instanceof IndexError) {
                 return fail(400, { message: e.message });
             }
+
+            throw e;
         }
 
-        return { success: true };
+        return { success: true, kind };
     },
     logout: async ({ cookies, fetch }) => {
         const client = await tryCreateAuthenticatedClient(cookies, fetch);
@@ -105,20 +92,33 @@ export const actions: Actions = {
     },
 };
 
-export const load: PageServerLoad = async ({ cookies, fetch }) => {
+export const load: PageServerLoad = async ({ cookies, fetch, parent }) => {
     const client = await tryCreateAuthenticatedClient(cookies, fetch);
 
     if (!client.wasAuthSuccessful()) {
         return redirect(302, "/login");
     }
 
+    const { self } = await parent();
+
     try {
-        const self = await client.getSelf();
+        const [accepted, pending, rejected] = await Promise.all([
+            client.getMods({
+                developer: self.username,
+                status: "accepted",
+                sort: ModSort.RecentlyUpdated,
+                per_page: 100,
+            }),
+            client.getMods({
+                developer: self.username,
+                status: "pending",
+                sort: ModSort.RecentlyUpdated,
+                per_page: 100,
+            }),
+            client.getSelfMods({ status: "rejected" }),
+        ]);
 
-        const myPending = await client.getSelfMods({ status: "pending" });
-        const myRejected = await client.getSelfMods({ status: "rejected" });
-
-        return { self, myPendingMods: myPending, myRejectedMods: myRejected };
+        return { mods: { accepted: accepted.data, pending: pending.data, rejected } };
     } catch (e) {
         return redirect(302, "/login");
     }

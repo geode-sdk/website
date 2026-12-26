@@ -14,6 +14,7 @@
         disabled?: boolean;
         class?: ClassValue;
         size?: Size;
+        bold?: boolean;
         type?: "button" | "submit" | "reset";
         onclick?: () => void;
         children?: Snippet;
@@ -28,6 +29,7 @@
         type = "button",
         class: className = undefined,
         size = "normal",
+        bold = false,
         onclick,
         children,
         ...restProps
@@ -47,6 +49,7 @@
     class={["button", className]}
     data-design={design}
     data-size={size}
+    data-bold={bold || undefined}
     {onclick}>
     {#if iconOnRight}
         {@render children?.()}
@@ -134,6 +137,10 @@
         --_border: var(--background-800);
         pointer-events: none;
         opacity: 35%;
+    }
+
+    .button[data-bold] {
+        font-weight: 600;
     }
 
     .button[data-size="small"] {

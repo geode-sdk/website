@@ -18,7 +18,7 @@
     <span class="content-container">{@render children?.()}</span>
 </section>
 
-<style lang="css">
+<style>
     section {
         display: flex;
         flex-direction: row;

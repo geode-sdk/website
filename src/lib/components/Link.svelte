@@ -51,6 +51,7 @@
     {href}
     class={classList ?? ""}
     style={bold ? "--link-weight: 600" : undefined}
+    data-icon={icon ? "" : undefined}
     onclick={href.startsWith("#") ? smoothScrollToAnchor : undefined}
     target={newTab ? "_blank" : undefined}
     rel={newTab ? "noopener noreferrer" : undefined}>
@@ -61,13 +62,16 @@
 </a>
 
 <style>
+    /* links stand out from the text around them; set both to plain text where a link wraps a whole element */
     :global(:root) {
         --link-hover: var(--text-50);
-        --link-color: var(--text-color);
+        --link-color: var(--secondary-300);
+        --link-decoration: underline;
     }
 
     a {
-        text-decoration: none;
+        text-decoration: var(--link-decoration);
+        text-underline-offset: 0.2em;
 
         display: inline-flex;
         flex-direction: row;
@@ -89,6 +93,11 @@
             text-decoration: underline;
             color: var(--link-hover);
         }
+        /* the icon already marks it as a link */
+        &[data-icon] {
+            --link-decoration: none;
+        }
+
         & span.centered {
             display: flex;
             align-items: center;

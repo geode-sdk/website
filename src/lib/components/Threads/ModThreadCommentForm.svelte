@@ -94,9 +94,11 @@
     .toolbar {
         --cluster-justify: space-between;
         padding: 0.5rem;
-        border: 2px solid var(--background-800);
+        /* continues the Textarea above it */
+        background-color: var(--background-900);
+        border: 1px solid var(--background-700);
         border-top-width: 0;
-        border-end-start-radius: var(--radius-small);
-        border-end-end-radius: var(--radius-small);
+        border-end-start-radius: var(--radius-normal);
+        border-end-end-radius: var(--radius-normal);
     }
 </style>

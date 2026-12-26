@@ -10,6 +10,7 @@
     --gap-tiny: 0.3rem;
     --gap-small: 0.5rem;
     --gap-normal: 1rem;
+    --gap-big: 1.5rem;
     --gap-large: 3rem;
     --gap-immense: 10rem;
 
@@ -205,6 +206,13 @@
     border-width: 0;
 }
 
+.bare-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
 /* horizontal page padding */
 .gutter {
     padding-inline: var(--gutter);
@@ -215,6 +223,12 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+/* secondary text: field hints, notes under a form, empty states */
+.hint {
+    font-size: var(--font-size-small);
+    color: var(--text-300);
 }
 
 /* blocks shared across pages */

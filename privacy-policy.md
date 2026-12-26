@@ -1,6 +1,6 @@
 # Introduction
 
-Last updated: 2026-09-20
+Last updated: 2026-12-09
 
 This privacy policy covers what data we (Geode developers) collect, how we use it and how it is protected. This applies to any information collected through your use of:
 
@@ -23,12 +23,13 @@ This data is entirely anonymous and aggregated, and is used purely for analytica
 
 ## Developer accounts
 
-If you are a developer and choose to sign in with a GitHub account, we collect:
+If you have created a developer account, we can collect the following data, depending on how you choose to login:
 
+- Your Email address
 - Your GitHub username
 - Your GitHub user ID
 
-This information is necessary to verify your identity and allow you to publish/manage your mods.
+This information is necessary to verify your identity and allow you to publish/manage your mods. Your email address will additionally be used to send you notifications about actions regarding your account. Your email address is not publicly available through the Geode index API.
 
 ## Website analytics
 
@@ -55,6 +56,7 @@ We do not sell your personal data, and we only share the data needed to operate 
 - **Google** - website analytics (see above)
 - **Venatus and its partners** - ad delivery and measurement (see above)
 - **GitHub** - sign-in for developer accounts
+- **Email** - developer accounts and notifications
 
 # Your rights & data control
 

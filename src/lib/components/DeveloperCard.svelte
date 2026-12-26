@@ -2,6 +2,7 @@
     import type { ServerDeveloper } from "#lib/api/models/base.ts";
     import Link from "#lib/components/Link.svelte";
     import DevRoleChip from "#lib/components/DevRoleChip.svelte";
+    import DeveloperAvatar from "#lib/components/DeveloperAvatar.svelte";
 
     interface Props {
         developer: ServerDeveloper;
@@ -14,13 +15,7 @@
     <div class="left-side">
         <Link href="developers/{developer.id}">
             <div class="link-container">
-                {#if developer.github_id !== null}
-                    <img
-                        src={`https://avatars.githubusercontent.com/u/${developer.github_id}`}
-                        width="50"
-                        height="50"
-                        alt="developer {developer.id}" />
-                {/if}
+                <DeveloperAvatar {developer} size={50} />
                 <div>
                     <p class="display-name">{developer.display_name}</p>
                     <p class="username">
@@ -42,6 +37,8 @@
 
 <style>
     .aside {
+        --link-color: var(--text-50);
+        --link-decoration: none;
         --card-base-color: var(--background-500);
         --card-icon-base-color: var(--secondary-300);
 
@@ -60,10 +57,6 @@
         &:has(:global(a:hover)) {
             background-color: color-mix(in srgb, var(--card-base-color) 40%, transparent);
         }
-    }
-
-    img {
-        border-radius: var(--radius-normal);
     }
 
     .left-side {
