@@ -1,6 +1,6 @@
 # Introduction
 
-Last updated: 2026-12-09
+Last updated: 2026-12-26
 
 This privacy policy covers what data we (Geode developers) collect, how we use it and how it is protected. This applies to any information collected through your use of:
 
