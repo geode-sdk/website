@@ -2,6 +2,7 @@
     import { serverTimestampToAgoString, serverTimestampToDateString, abbreviateNumber, formatNumber } from "#lib";
     import type { ServerMod } from "#lib/api/models/mod.js";
     import type { ServerModVersion } from "#lib/api/models/mod-version.js";
+    import { forgeActionsName, forgeIcon, forgeRunUrl } from "#lib/forge.js";
     import Icon from "./Icon.svelte";
     import Label from "./Label.svelte";
     import Link from "./Link.svelte";
@@ -40,6 +41,16 @@
             <Icon icon="geode" />
             {version.geode}
         </span>
+        {#if version.provenance}
+            {@const p = version.provenance}
+            <span class="card-info | with-icon" title={`Built from ${p.git_ref} at ${p.commit_sha.slice(0, 7)}`}>
+                <Icon icon={forgeIcon(p.provider)} />
+                Published via
+                <Link href={forgeRunUrl(p.provider, p.repository, p.run_id)} newTab={true}>
+                    {forgeActionsName(p.provider)}
+                </Link>
+            </span>
+        {/if}
         <span class="card-info | with-icon wide">
             <VersionCards gd={version.gd} longForm={true} />
         </span>
