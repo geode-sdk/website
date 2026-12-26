@@ -98,7 +98,6 @@ export interface DeveloperSearchParams {
     per_page?: number;
 }
 export interface UpdateDeveloperBody {
-    admin?: boolean;
     verified?: boolean;
 }
 export interface AddDeveloperBody {

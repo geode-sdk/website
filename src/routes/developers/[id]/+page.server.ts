@@ -20,15 +20,11 @@ export const actions: Actions = {
         const data = await request.formData();
 
         const verified = data.has("verified");
-        let admin: boolean | undefined = data.has("admin");
 
         try {
             const self = await client.getSelf();
-            if (self.id === id) {
-                admin = undefined;
-            }
 
-            await client.updateDeveloper(id, { verified, admin });
+            await client.updateDeveloper(id, { verified });
         } catch (e) {
             if (e instanceof IndexError) {
                 return fail(400, { message: e.message });

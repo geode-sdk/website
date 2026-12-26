@@ -18,7 +18,6 @@
 
     const developer = $derived(data.developer);
     const isAdmin = $derived(data.loggedInUser?.admin || false);
-    const isSelf = $derived(data.loggedInUser?.id === developer.id);
     const hasRoles = $derived(developer.verified || developer.admin);
 </script>
 
@@ -58,21 +57,8 @@
                         <input type="checkbox" checked={developer.verified} name="verified" id="modify-verified" />
                         <label for="modify-verified">Verified</label>
                     </div>
-                    <div class="form-control">
-                        <input
-                            type="checkbox"
-                            checked={developer.admin}
-                            disabled={isSelf}
-                            aria-describedby={isSelf ? "modify-admin-hint" : undefined}
-                            name="admin"
-                            id="modify-admin" />
-                        <label for="modify-admin">Admin</label>
-                    </div>
                     <Button type="submit" size="small">Update</Button>
                 </div>
-                {#if isSelf}
-                    <p id="modify-admin-hint" class="hint">You can't change your own admin status.</p>
-                {/if}
             </form>
         </Card>
     {/if}
