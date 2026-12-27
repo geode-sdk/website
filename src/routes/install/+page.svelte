@@ -137,7 +137,7 @@
                         </span>
                         <p>
                             Geode is available for
-                            <em>Windows, macOS, Android, iOS (experimental) and Linux (through Wine).</em>
+                            <em>Windows, macOS, Android, iOS and Linux (through Wine).</em>
                         </p>
                     </Column>
                 </section>
