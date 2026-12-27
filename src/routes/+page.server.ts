@@ -5,19 +5,22 @@ import type { ServerStats } from "#lib/api/models/stats.js";
 
 export const load: PageServerLoad = async ({ cookies, fetch }) => {
     const client = await tryCreateAuthenticatedClient(cookies, fetch);
-    let self: ServerDeveloperProfile | null = null;
+    let me: ServerDeveloperProfile | null = null;
     let stats: ServerStats | null = null;
 
-    try {
-        self = await client.getSelf();
-    } catch (e) {
-        console.error(e);
+    if (client.wasAuthSuccessful()) {
+        try {
+            me = await client.getSelf();
+        } catch (e) {
+            console.error(e);
+        }
     }
+
     try {
         stats = await client.getServerStats();
     } catch (e) {
         console.error(e);
     }
 
-    return { self, stats };
+    return { self: me, stats };
 };
