@@ -126,6 +126,7 @@ export const load: PageServerLoad = async () => {
             ios_launcher_tag: ios_launcher_data,
         };
     } catch (e) {
+        console.error(e);
         return {
             error: true,
         };

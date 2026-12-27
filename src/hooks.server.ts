@@ -4,9 +4,11 @@ import { PRIVATE_API_ENDPOINT, PRIVATE_ENDPOINT_ENABLED } from "$app/env/private
 import { resolveClientAddress } from "#lib/server/client-address.ts";
 
 export const handle: Handle = async ({ event, resolve }) => {
+    const peer = event.getClientAddress() ?? "";
+    const xff = event.request.headers.get("x-forwarded-for");
     event.locals.clientAddress = resolveClientAddress(
-        event.getClientAddress(),
-        event.request.headers.get("x-forwarded-for"),
+        peer,
+        xff,
     );
 
     return resolve(event);

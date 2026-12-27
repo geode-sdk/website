@@ -365,7 +365,7 @@
     <div class="ad-slot"></div>
 </div>
 
-<style lang="css">
+<style>
     .img-with-width {
         max-width: 35vw;
         flex-shrink: 0;
