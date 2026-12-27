@@ -14,11 +14,7 @@
     import ShowcaseCollage from "#lib/components/ShowcaseCollage.svelte";
     import ModCollage from "#lib/components/ModCollage.svelte";
     import MoneyBox from "#lib/components/MoneyBox.svelte";
-    import LoadingCircle from "#lib/components/LoadingCircle.svelte";
     import InfoBox from "#lib/components/InfoBox.svelte";
-    import { onMount } from "svelte";
-    import { IndexClient } from "#lib/api/index-repository.js";
-    import type { ServerStats } from "#lib/api/models/stats.js";
     import type { PageData } from "./$types";
     import { getNewGDUpdateWasReleased } from "#lib";
     import NewGDUpdateAlert from "#lib/components/NewGDUpdateAlert.svelte";
@@ -30,15 +26,7 @@
 
     let { data }: Props = $props();
 
-    // is this a bad pattern.
-    let stats_promise: Promise<ServerStats> = $state(new Promise(() => {}));
-
     let recentGDUpdate = getNewGDUpdateWasReleased();
-
-    onMount(async () => {
-        const client = new IndexClient();
-        stats_promise = client.getServerStats();
-    });
 </script>
 
 <svelte:head>
@@ -138,15 +126,12 @@
                     of both users and modders, nearly every mod you can imagine has been made or suggested!
                 </p>
                 <Row wrap="wrap">
-                    {#await stats_promise}
-                        <LoadingCircle size="small" />
-                        <p>Loading stats...</p>
-                    {:then stats}
-                        <MoneyBox num={stats.total_geode_downloads} icon="download" text="total downloads" />
-                        <MoneyBox num={stats.total_mod_count} icon="graph" text="mods published" />
-                    {:catch error}
+                    {#if data.stats !== null}
+                        <MoneyBox num={data.stats.total_geode_downloads} icon="download" text="total downloads" />
+                        <MoneyBox num={data.stats.total_mod_count} icon="graph" text="mods published" />
+                    {:else}
                         <InfoBox type="error">Unable to load stats!</InfoBox>
-                    {/await}
+                    {/if}
                 </Row>
             </Column>
         </FlyIntoView>
