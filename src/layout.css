@@ -48,6 +48,11 @@
     inherits: false;
 }
 
+@property --page-max-size {
+    syntax: "*";
+    inherits: false;
+}
+
 /* padding around content */
 .box {
     padding: var(--box-padding, var(--gap-normal));
@@ -61,6 +66,11 @@
     max-inline-size: var(--center-max, 70ch);
     margin-inline: auto;
     padding-inline: var(--center-gutter, 0);
+}
+
+.page-column {
+    inline-size: min(var(--page-max-size, 50rem), 100% - 2 * var(--gutter));
+    margin-block: var(--gap-immense);
 }
 
 .stack {

@@ -10,8 +10,7 @@
     import type { Snippet } from "svelte";
     import { onDestroy, setContext } from "svelte";
     import { writable, type Writable } from "svelte/store";
-    import Icon from "./Icon.svelte";
-    import Button from "./Button.svelte";
+    import TabList from "./TabList.svelte";
     interface Props {
         children?: Snippet;
     }
@@ -32,17 +31,7 @@
 </script>
 
 <div class="tabs | stack">
-    <div class="tab-list | cluster">
-        {#each $tabs as tab}
-            <Button
-                onclick={() => ($selectedTab = tab.id)}
-                type="button"
-                size="small"
-                design={$selectedTab === tab.id ? "secondary-filled" : "hollow"}>
-                <Icon icon={tab.icon} />{tab.name}
-            </Button>
-        {/each}
-    </div>
+    <TabList items={$tabs} bind:selected={$selectedTab} />
     <div class="pages">{@render children?.()}</div>
 </div>
 

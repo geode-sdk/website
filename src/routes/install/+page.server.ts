@@ -1,11 +1,12 @@
 import type { PageServerLoad } from "./$types.js";
+import { IndexClient } from "#lib/api/index-repository.js";
+import { detectPlatform } from "#lib/platform.js";
 import { redis, redis_lock, redis_unlock } from "#lib/server/redis.js";
 
 const GITHUB_BASE_URL = "https://api.github.com/repos/";
 const RELEASE_PREFIX = "/releases/latest";
 
 const LAUNCHER_REPO = "geode-sdk/android-launcher";
-const LOADER_REPO = "geode-sdk/geode";
 const IOS_REPO = "geode-sdk/ios-launcher";
 
 // most of these properties aren't useful to us
@@ -101,8 +102,20 @@ async function get_latest_tag(fetch_fn: typeof fetch, repo: string): Promise<str
     return tag;
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ request, fetch }) => {
     const lock_key = "install:1:lock";
+    const platform = detectPlatform(request.headers.get("user-agent") ?? "");
+
+    let loader_tag: string | null = null;
+    let launcher_tag: string | null = null;
+    let ios_launcher_tag: string | null = null;
+
+    try {
+        const client = new IndexClient({ fetch });
+        loader_tag = (await client.getLatestLoaderVersion()).tag;
+    } catch (e) {
+        console.error(e);
+    }
 
     try {
         if (redis) {
@@ -111,28 +124,25 @@ export const load: PageServerLoad = async () => {
 
         // github api says making multiple requests at the same time counts for a different ratelimit
         // otherwise i'd just Promise.all it for maximum performance
-        const loader_data = await get_latest_tag(fetch, LOADER_REPO);
-        const launcher_data = await get_latest_tag(fetch, LAUNCHER_REPO);
-        let ios_launcher_data = await get_latest_tag(fetch, IOS_REPO);
+        launcher_tag = await get_latest_tag(fetch, LAUNCHER_REPO);
+        ios_launcher_tag = await get_latest_tag(fetch, IOS_REPO);
 
-        if (ios_launcher_data.startsWith("v")) {
-            ios_launcher_data = ios_launcher_data.substring(1);
+        if (ios_launcher_tag.startsWith("v")) {
+            ios_launcher_tag = ios_launcher_tag.substring(1);
         }
-
-        return {
-            error: false,
-            loader_tag: loader_data,
-            launcher_tag: launcher_data,
-            ios_launcher_tag: ios_launcher_data,
-        };
     } catch (e) {
         console.error(e);
-        return {
-            error: true,
-        };
     } finally {
         if (redis) {
             await redis_unlock(lock_key);
         }
     }
+
+    return {
+        error: loader_tag === null,
+        platform,
+        loader_tag,
+        launcher_tag,
+        ios_launcher_tag,
+    };
 };
