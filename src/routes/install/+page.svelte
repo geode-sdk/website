@@ -1,22 +1,20 @@
 <script lang="ts">
     import Button from "#lib/components/Button.svelte";
-    import Column from "#lib/components/Column.svelte";
-    import FlyIntoView from "#lib/components/FlyIntoView.svelte";
-    import Gap from "#lib/components/Gap.svelte";
     import Icon from "#lib/components/Icon.svelte";
     import Image from "#lib/components/Image.svelte";
     import InfoBox from "#lib/components/InfoBox.svelte";
     import Link from "#lib/components/Link.svelte";
-    import Rollover from "#lib/components/Rollover.svelte";
-    import Row from "#lib/components/Row.svelte";
     import Waves from "#lib/components/Waves.svelte";
     import { onMount } from "svelte";
     import type { PageData } from "./$types.js";
     import CodeExample from "#lib/components/CodeExample.svelte";
     import { bash } from "svelte-highlight/languages";
     import { getNewGDUpdateWasReleased } from "#lib";
+    import { detectPlatform, type Platform } from "#lib/platform.js";
     import NewGDUpdateAlert from "#lib/components/NewGDUpdateAlert.svelte";
     import Ad from "#lib/components/Ad.svelte";
+    import Card from "#lib/components/Card.svelte";
+    import TabList from "#lib/components/TabList.svelte";
 
     interface Props {
         data: PageData;
@@ -24,18 +22,9 @@
 
     let { data }: Props = $props();
 
-    // Until server returns this, we're doing it manually
     let latestVersion = $derived(data.loader_tag);
     let latestLauncher = $derived(`v${data.launcher_tag}`);
     let latestIOSLauncher = $derived(`v${data.ios_launcher_tag}`);
-    let showAllPlatforms = $state(false);
-    let curPlatform: "windows" | "mac" | "android" | "linux" | "ios" | "unknown" | undefined = $state(undefined);
-
-    let recentGDUpdate = getNewGDUpdateWasReleased();
-
-    const copyLinuxScript = () => {
-        navigator.clipboard.writeText("curl -o- 'https://geode-sdk.org/install/linux.sh' | bash");
-    };
 
     const createVersionString = (platform: "windows" | "mac" | "android" | "linux"): string => {
         if (!latestVersion) return "";
@@ -54,6 +43,7 @@
                 break;
         }
         if (platform === "android") {
+            if (!data.launcher_tag) return "https://github.com/geode-sdk/android-launcher/releases/latest";
             const nonV = latestLauncher.substring(1);
             return `https://github.com/geode-sdk/android-launcher/releases/download/${nonV}/${filename}`;
         } else {
@@ -62,26 +52,64 @@
         }
     };
 
+    let curPlatform: Platform = $derived(data.platform);
+
     onMount(() => {
-        if (window.navigator.userAgent.includes("Windows")) {
-            curPlatform = "windows";
-        } else if (window.navigator.userAgent.includes("Macintosh")) {
-            curPlatform = "mac";
-        } else if (window.navigator.userAgent.includes("Android")) {
-            curPlatform = "android";
-        } else if (window.navigator.userAgent.includes("Linux")) {
-            curPlatform = "linux";
-        } else if (window.navigator.userAgent.includes("iPhone") || window.navigator.userAgent.includes("iPad")) {
-            curPlatform = "ios";
-        } else {
-            curPlatform = "unknown";
-            showAllPlatforms = true;
-        }
+        curPlatform = detectPlatform(window.navigator.userAgent);
     });
+
+    const platforms = $derived([
+        {
+            id: "windows",
+            name: "Windows",
+            icon: "windows",
+            label: "Download for Windows",
+            href: createVersionString("windows"),
+        },
+        { id: "mac", name: "macOS", icon: "mac", label: "Download for macOS", href: createVersionString("mac") },
+        {
+            id: "android",
+            name: "Android",
+            icon: "android",
+            label: "Download for Android",
+            href: createVersionString("android"),
+        },
+        {
+            id: "ios",
+            name: "iOS",
+            icon: "ios",
+            label: "Open the iOS guide",
+            href: "https://github.com/geode-sdk/ios-launcher/blob/main/INSTALL.md",
+        },
+        {
+            id: "linux",
+            name: "Linux",
+            icon: "linux",
+            label: "Download Windows installer",
+            href: createVersionString("linux"),
+        },
+    ] as const);
+
+    const current = $derived(platforms.find((p) => p.id === curPlatform) ?? platforms[0]);
+
+    let recentGDUpdate = getNewGDUpdateWasReleased();
+    const gdUpdateBroken = recentGDUpdate?.geodeStatus === "fully-broken";
+
+    const linuxScript = "curl -o- 'https://geode-sdk.org/install/linux.sh' | bash";
+    let copyLabel = $state("Copy");
+
+    const copyLinuxScript = async () => {
+        try {
+            await navigator.clipboard.writeText(linuxScript);
+            copyLabel = "Copied";
+        } catch {
+            copyLabel = "Failed";
+        }
+        setTimeout(() => (copyLabel = "Copy"), 2000);
+    };
 </script>
 
 <Waves type="top" />
-<Gap size="large" />
 
 <svelte:head>
     <title>Install Geode</title>
@@ -89,353 +117,222 @@
 </svelte:head>
 
 <div class="page-container">
-    <div class="ad-slot"></div>
-    <div class="main-content" id="content-container">
-        <h1>Install Geode</h1>
-
-        {#if recentGDUpdate?.geodeStatus === "fully-broken"}
+    <section class="main-content install | page-column stack" id="content-container">
+        {#if gdUpdateBroken}
             <NewGDUpdateAlert />
-            <h2>What? Why?</h2>
-            <p>
-                <em>Every new update to GD breaks Geode.</em> This is inevitable and due to low-level technical issues.
-                Luckily, we have developed tools over the years that make updating Geode a lot faster and simpler, but
-                it still does require <em>at least a few days</em> of manual labor.
-            </p>
-            <p>
-                <em>We ask you to be patient</em> while we work on updating Geode. We are just college students developing
-                it on our free time as a hobby. We assure you we aren't being lazy; it's just really hard and time-consuming.
-            </p>
-            <p>
-                For the time being, if Geode is crashing for you, uninstall it. We will be letting everyone know when
-                it's updated to the latest GD version.
-            </p>
-            <p>
-                If you want to install Geode for <em>{recentGDUpdate!.oldGDVersion}</em>, you can still find the old
-                versions below.
-            </p>
         {/if}
 
-        <div class="installation">
-            <Column>
-                <section>
-                    <Column>
-                        <p><strong>Installation instructions</strong></p>
-                        <span style="color: var(--background-300)">
-                            <Column align="start">
-                                <Row>
-                                    <Icon icon="one" />
-                                    <p>
-                                        Download the <em>installer</em>
-                                        for the platform you want.
-                                    </p>
-                                </Row>
-                                <Row>
-                                    <Icon icon="two" />
-                                    <p>Run the installer.</p>
-                                </Row>
-                            </Column>
-                        </span>
-                        <p>
-                            Geode is available for
-                            <em>Windows, macOS, Android, iOS and Linux (through Wine).</em>
-                        </p>
-                    </Column>
-                </section>
-                <section class:hidden={!data.error}>
-                    <InfoBox type="error">
-                        Could not determine the latest Geode release.
-
-                        <br />
-                        <br />
-
-                        You can download Geode <Link
-                            --link-color="var(--accent-300)"
-                            href="https://github.com/geode-sdk/geode/releases/latest">
-                            here
-                        </Link>.
-                        <br />
-                        Android users should install <Link
-                            --link-color="var(--accent-300)"
-                            href="https://github.com/geode-sdk/android-launcher/releases/latest">
-                            the Android launcher
-                        </Link> instead.
-                        <br />
-                        iOS users should check out <Link
-                            --link-color="var(--accent-300)"
-                            href="https://github.com/geode-sdk/ios-launcher/blob/main/INSTALL.md">
-                            the iOS installation guide
-                        </Link>
-                    </InfoBox>
-                </section>
-                <section class:hidden={data.error}>
-                    <Column>
+        <div class="layout | with-sidebar">
+            <div class="sidebar">
+                <Card padding="var(--gap-big)" cubeJump={!gdUpdateBroken}>
+                    <div class="stack" style:--stack-gap="var(--gap-normal)">
                         <div>
-                            Latest version: <em>{latestVersion}</em>
+                            <h1>Install Geode</h1>
+                            {#if !data.error}
+                                <p>Latest version: <em>{latestVersion}</em></p>
+                            {/if}
                         </div>
-                        {#if recentGDUpdate?.geodeStatus === "fully-broken"}
-                            <p class="alternative-install">
-                                This version of Geode <em>does not work</em> on the latest version of Geometry Dash. It
-                                will only work on <em>{recentGDUpdate!.oldGDVersion}</em>.
-                            </p>
+                        <TabList items={platforms} bind:selected={curPlatform} label="Platform" />
+                        {#if recentGDUpdate && gdUpdateBroken}
+                            <InfoBox type="warning">
+                                Geode only works on Geometry Dash <em>{recentGDUpdate.oldGDVersion}</em> right now. If your
+                                game is crashing, uninstall Geode for now.
+                            </InfoBox>
                         {/if}
-                        {#if curPlatform === "unknown"}
-                            <p>
-                                Couldn't auto detect your platform. You can download Geode for your chosen platform
-                                below.
-                            </p>
+                        {#if data.error}
+                            <InfoBox type="error">
+                                Couldn't find the latest version. You can still download
+                                <Link href="https://github.com/geode-sdk/geode/releases/latest">Geode</Link> or
+                                <Link href="https://github.com/geode-sdk/android-launcher/releases/latest">
+                                    the Android launcher
+                                </Link> from GitHub, or follow
+                                <Link href="https://github.com/geode-sdk/ios-launcher/blob/main/INSTALL.md">
+                                    the iOS guide
+                                </Link>.
+                            </InfoBox>
+                        {:else}
+                            <Button design="primary-filled" bold icon={current.icon} href={current.href}>
+                                {current.label}
+                            </Button>
+                            {#if curPlatform === "android" && data.launcher_tag}
+                                <p class="hint">Latest launcher version: {latestLauncher}</p>
+                            {:else if curPlatform === "ios" && data.ios_launcher_tag}
+                                <p class="hint">Latest launcher version: {latestIOSLauncher}</p>
+                            {/if}
                         {/if}
-                        {#if curPlatform === "linux"}
-                            <div class="alternative-install">
-                                You can install Geode using the command below:
-                                <div class="linux-install-container">
-                                    <CodeExample
-                                        code={`curl -o- 'https://geode-sdk.org/install/linux.sh' | bash`}
-                                        language={bash} />
-                                    <Button icon={"clipboard"} onclick={copyLinuxScript} />
-                                </div>
-                            </div>
-                            <p>
-                                Or by using the Windows installer
-                                <strong>(requires Wine)</strong>
-                            </p>
-                            <div>
-                                <Button design="primary-filled" href={createVersionString("windows")}>
-                                    <Icon icon="linux" />Download for Linux
-                                </Button>
-                            </div>
-                            <p>
-                                <Link bold href="faq#i-am-installing-geode-on-linux-what-do-i-have-to-do">
-                                    <em>Click here for an FAQ about installing Geode on Linux.</em>
+                        {#if curPlatform === "mac"}
+                            <InfoBox type="warning">
+                                The macOS installer only works with the
+                                <Link href="https://store.steampowered.com/app/322170/Geometry_Dash/" newTab>
+                                    Steam
                                 </Link>
-                            </p>
+                                version of Geometry Dash.
+                            </InfoBox>
+                        {:else if curPlatform === "ios"}
+                            <InfoBox type="warning">You need a computer to install Geode on iOS.</InfoBox>
                         {/if}
-                        {#if curPlatform === "android"}
-                            <div>
-                                Latest Android Launcher version: <em>{latestLauncher}</em>
-                            </div>
-                        {/if}
-                        {#if curPlatform === "ios"}
-                            <p>
-                                Installing Geode on iOS is a bit more complicated than other platforms, and requires the
-                                use of a
-                                <em>computer.</em>
-                            </p>
-                            <div>
-                                Latest iOS launcher version: <em>{latestIOSLauncher}</em>
-                            </div>
-                        {/if}
-                        {#if !showAllPlatforms}
-                            {#if curPlatform === "windows"}
-                                <Button design="primary-filled" href={createVersionString("windows")}>
-                                    <Icon icon="windows" />Download for Windows
-                                </Button>
+                    </div>
+                </Card>
+                <div class="mobile-ad | stack" style:--stack-align="center">
+                    <Ad placementName="mobile_mpu" />
+                </div>
+            </div>
+            <div class="not-sidebar">
+                <Card padding="var(--gap-big)">
+                    <ol role="list" class="stack" style:--stack-gap="var(--gap-big)">
+                        <li class="stack" style:--stack-gap="var(--gap-normal)">
+                            <h2 class="with-icon"><Icon icon="one" /> Install Geode for {current.name}</h2>
+                            {#if curPlatform === "linux"}
+                                <p>Run this command in a terminal:</p>
+                                <div class="command | with-sidebar">
+                                    <div class="not-sidebar">
+                                        <CodeExample code={linuxScript} language={bash} />
+                                    </div>
+                                    <Button class="sidebar" size="small" icon="clipboard" onclick={copyLinuxScript}>
+                                        {copyLabel}
+                                    </Button>
+                                </div>
+                                <p>
+                                    Or use the Windows installer, which needs <em>Wine</em>
+                                </p>
+                                <ul>
+                                    <li>Your linux filesystem is on the <em>Z:</em> drive.</li>
+                                    <li>
+                                        In Steam, set the launch options for Geometry Dash to
+                                        <code>WINEDLLOVERRIDES="xinput1_4=n,b" %command%</code>
+                                    </li>
+                                </ul>
+                                <p><Link href="/faq#how-do-i-install-geode-on-linux">Read the Linux FAQ</Link></p>
+                            {:else if curPlatform === "android"}
+                                <ul>
+                                    <li>Install the Geode launcher.</li>
+                                    <li>Open Geometry Dash through the launcher.</li>
+                                </ul>
+                            {:else if curPlatform === "ios"}
+                                <ul>
+                                    <li>Have your computer and your iPhone or iPad ready.</li>
+                                    <li>Follow the installation guide on GitHub.</li>
+                                </ul>
+                            {:else}
+                                <ul>
+                                    <li>Run the installer you downloaded.</li>
+                                    <li>Open Geometry Dash.</li>
+                                </ul>
                             {/if}
-                            {#if curPlatform === "mac"}
-                                <InfoBox type="warning">
-                                    The <em>Geode macOS installer</em>
-                                    is only supported on the <Link
-                                        href="https://store.steampowered.com/app/322170/Geometry_Dash/"
-                                        bold
-                                        newTab>
-                                        Steam
-                                    </Link> release of Geometry Dash.
-                                </InfoBox>
+                        </li>
 
-                                <Button design="primary-filled" href={createVersionString("mac")}>
-                                    <Icon icon="mac" />Download for macOS
+                        <li class="stack" style:--stack-gap="var(--gap-normal)">
+                            <h2 class="with-icon"><Icon icon="two" /> Open Geode</h2>
+                            <p>
+                                Once you have <em>installed Geode</em>, you should see a new button in the bottom row of
+                                the main menu.
+                            </p>
+                            <p>Clicking this button brings you to the Geode Menu.</p>
+                            <Image name="main-menu" alt="The main menu, showing the Geode button" />
+                            <div class="cluster">
+                                <Button size="small" icon="help" href="/faq#i-cant-see-the-geode-button">
+                                    I can't see the Geode button!
                                 </Button>
-                            {/if}
-                            {#if curPlatform === "android"}
-                                <Button design="primary-filled" href={createVersionString("android")}>
-                                    <Icon icon="android" />Download for Android
+                            </div>
+                        </li>
+
+                        <li class="stack" style:--stack-gap="var(--gap-normal)">
+                            <h2 class="with-icon"><Icon icon="three" /> Manage your mods</h2>
+                            <p>
+                                The first page you see is the <em>list of mods you currently have installed</em>. Use
+                                the toggles to quickly <em>enable/disable</em> any mods, or click <em>View</em> for further
+                                options like editing mod settings and uninstalling.
+                            </p>
+                            <Image name="main-page" alt="The Geode menu" />
+                            <div class="cluster">
+                                <Button size="small" icon="help" href="/faq#how-do-i-change-mod-settings">
+                                    How do I change mod settings?
                                 </Button>
-                            {/if}
-                            {#if curPlatform === "ios"}
-                                <Button
-                                    design="primary-filled"
-                                    href="https://github.com/geode-sdk/ios-launcher/blob/main/INSTALL.md">
-                                    <Icon icon="ios" />Download for iOS (experimental)
+                                <Button size="small" icon="help" href="/faq#how-do-i-update-mods">
+                                    How do I update mods?
                                 </Button>
-                            {/if}
-                        {/if}
-                        <Rollover title="Show All Platforms" bind:open={showAllPlatforms}>
-                            <Column align="stretch">
-                                <Button design="primary-filled" href={createVersionString("windows")}>
-                                    <Icon icon="windows" />Download for Windows
+                                <Button size="small" icon="help" href="/faq#how-do-i-uninstall-mods">
+                                    How do I uninstall mods?
                                 </Button>
-                                <Button design="primary-filled" href={createVersionString("mac")}>
-                                    <Icon icon="mac" />Download for macOS (Steam)
+                            </div>
+                        </li>
+
+                        <li class="stack" style:--stack-gap="var(--gap-normal)">
+                            <h2 class="with-icon"><Icon icon="four" /> Find new mods</h2>
+                            <p>
+                                The other pages - <em>Featured</em>, <em>Download</em>, and <em>Recent</em> are dedicated
+                                to finding new mods.
+                            </p>
+                            <p>
+                                You can <em>search</em> for specific mods by name, or use the <em>filter menu</em> to
+                                search by <em>tags</em> or <em>developers</em>.
+                            </p>
+                            <Image name="download-page" alt="The download tab of the Geode menu" />
+                            <Image
+                                name="filter-menu"
+                                alt="The search filters, with a list of tags and a developer name field" />
+                            <div class="cluster">
+                                <Button size="small" icon="help" href="/faq#why-cant-i-find-certain-mods">
+                                    Why can't I find a certain Mod?
                                 </Button>
-                                <Button design="primary-filled" href={createVersionString("android")}>
-                                    <Icon icon="android" />Download for Android
-                                </Button>
-                                <Button
-                                    design="primary-filled"
-                                    href="https://github.com/geode-sdk/ios-launcher/blob/main/INSTALL.md">
-                                    <Icon icon="ios" />Download for iOS (experimental)
-                                </Button>
-                            </Column>
-                        </Rollover>
-                    </Column>
-                </section>
-            </Column>
+                            </div>
+                        </li>
+                    </ol>
+                </Card>
+            </div>
         </div>
 
         <Ad placementName="vertical_sticky" />
-        <Ad placementName="mobile_mpu" />
-
-        <Gap size="large" />
-
-        <h2>How to install mods?</h2>
-
-        <FlyIntoView>
-            <div class="img-with-width">
-                <Image name="main-menu" alt="The main menu, showing the Geode button" style="shadow" />
-            </div>
-            <Column align="start">
-                <p>
-                    Once you have <em>installed Geode</em>, you should see a new button in the bottom row of the main
-                    menu.
-                    <br />
-                    <br />
-                    Clicking this button brings you to the Geode Menu.
-                </p>
-                <Row wrap="wrap">
-                    <Button design="hollow" href="/faq#i-cant-see-the-geode-button">
-                        <Icon icon="help" /> I can't see the Geode button!
-                    </Button>
-                </Row>
-            </Column>
-        </FlyIntoView>
-
-        <FlyIntoView>
-            <div class="img-with-width">
-                <Image name="main-page" alt="The Geode menu" style="shadow" />
-            </div>
-            <Column align="start">
-                <p>
-                    The first page you see is the <em>list of mods you currently have installed</em>. Use the toggles to
-                    quickly
-                    <em>enable/disable</em>
-                    any mods, or click
-                    <em>View</em>
-                    for further options like editing mod settings and uninstalling.
-                </p>
-                <Row wrap="wrap">
-                    <Button design="hollow" href="/faq#how-do-i-change-mod-settings">
-                        <Icon icon="help" /> How do I change mod settings?
-                    </Button>
-                    <Button design="hollow" href="/faq#how-do-i-update-mods">
-                        <Icon icon="help" /> How do I update mods?
-                    </Button>
-                    <Button design="hollow" href="/faq#how-do-i-uninstall-mods">
-                        <Icon icon="help" /> How do I uninstall mods?
-                    </Button>
-                </Row>
-            </Column>
-        </FlyIntoView>
-
-        <FlyIntoView>
-            <div class="img-with-width">
-                <Image name="download-page" alt="The download tab of the Geode menu" style="shadow" />
-            </div>
-            <Column align="start">
-                <p>
-                    The other pages - <em>Recommended</em>,
-                    <em>Download</em>, and
-                    <em>Trending</em>
-                    are dedicated to finding new mods.
-                    <br />
-                    <br />
-                    You can use the
-                    <em>search button</em>
-                    on the left to search for specific mods by name or by
-                    <em>tags</em>.
-                </p>
-                <Row wrap="wrap">
-                    <Button design="hollow" href="/faq#why-cant-i-find-certain-mods">
-                        <Icon icon="help" /> Why can't I find a certain Mod?
-                    </Button>
-                </Row>
-            </Column>
-        </FlyIntoView>
-
-        <Gap size="normal" />
-    </div>
-    <div class="ad-slot"></div>
+    </section>
 </div>
 
 <style>
-    .img-with-width {
-        max-width: 35vw;
-        flex-shrink: 0;
-    }
-    @media screen and (max-width: 1279px) {
-        .img-with-width {
-            max-width: 65vw;
-        }
-    }
-    section {
-        background-color: var(--background-950);
-        padding: 1rem;
-        border-radius: 0.5rem;
-    }
-    h1 {
-        margin: 0;
-        font-weight: 600;
-        color: var(--text-50);
-        font-size: min(var(--font-size-title), 15vw);
-    }
-    h2 {
-        margin: 0;
-        font-family: var(--font-heading);
-        font-weight: 600;
-        color: var(--text-50);
-        font-size: var(--font-size-heading);
-    }
-    em {
-        font-weight: unset;
-    }
-
-    .installation {
-        padding: 1rem;
-    }
-
-    .alternative-install {
-        text-align: center;
-    }
-
-    .linux-install-container {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
     .page-container {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        width: 100%;
-        margin: 0 auto;
-        gap: 2rem;
+        inline-size: 100%;
     }
 
-    .main-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--gap-large);
+    .install {
+        --page-max-size: 37rem;
+        --stack-gap: var(--gap-normal);
+
+        margin-inline: auto;
     }
 
-    .ad-slot {
-        width: 160px;
-        flex-shrink: 0;
-    }
-
-    @media screen and (max-width: 1024px) {
-        .ad-slot {
-            display: none;
+    @media (min-width: 1280px) {
+        .install {
+            --page-max-size: 56rem;
         }
+    }
+
+    .layout {
+        --sidebar-flex-basis: 20rem;
+        --sidebar-content-min: 60%;
+    }
+
+    /* leave some space for ads */
+    .mobile-ad:has(:global(div:not(:empty))) {
+        margin-block: var(--gap-large);
+    }
+
+    .command {
+        --sidebar-flex-basis: auto;
+        --sidebar-gap: var(--gap-small);
+
+        align-items: stretch;
+    }
+
+    h2 {
+        --icon-color: var(--background-300);
+
+        font-size: var(--font-size-large);
+    }
+
+    ul {
+        margin: 0;
+        padding-inline-start: 1.25rem;
+    }
+
+    code {
+        overflow-wrap: anywhere;
     }
 </style>

@@ -11,6 +11,7 @@ import type {
     ServerModVersionThreadLock,
 } from "./models/mod-version.js";
 import type { ServerStats } from "./models/stats";
+import type { ServerLoaderVersion } from "./models/loader";
 import type { Cookies } from "@sveltejs/kit";
 import { setCookieTokens } from "#lib/api/tokens.ts";
 import type { CreateTrustedPublisherBody, ServerOidcProvider, ServerTrustedPublisher } from "./models/trusted-publisher";
@@ -1360,6 +1361,12 @@ export class IndexClient {
         const r = await this.fetch(`${BASE_URL}/v1/stats`);
         const data = await r.json();
         return this.validate<ServerStats>(data);
+    }
+
+    async getLatestLoaderVersion(): Promise<ServerLoaderVersion> {
+        const r = await this.fetch(`${BASE_URL}/v1/loader/versions/latest`);
+        const data = await r.json();
+        return this.validate<ServerLoaderVersion>(data);
     }
 
     async getTrustedPublishers(id: string): Promise<ServerTrustedPublisher[]> {
