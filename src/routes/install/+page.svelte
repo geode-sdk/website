@@ -273,7 +273,7 @@
                                 alt="The search filters, with a list of tags and a developer name field" />
                             <div class="cluster">
                                 <Button size="small" icon="help" href="/faq#why-cant-i-find-certain-mods">
-                                    Why can't I find a certain Mod?
+                                    Why can't I find a certain mod?
                                 </Button>
                             </div>
                         </li>
